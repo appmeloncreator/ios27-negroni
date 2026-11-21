@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// OnePlus 10 Pro 5G (negroni, NE2211/NE2213), Qualcomm SM8450 (waipio).
+// Retargeted from UniXNU-cupid (Xiaomi 12, same SoC). Device facts: akshaynexus/iOSPlus10 docs/device-facts.md
+// (measured on NE2211, OxygenOS 16.0.3.530): ABL /memory banks 0x80000000+0x6a000000, 0xf1400000+0xec00000,
+// 0x800000000+0x39900000, 0x840000000.. (System RAM 0x840000000-0xa7fffffff on 12 GB), splash 0xb8000000+0x2b00000,
+// panel 1080x2412 (Samsung), touch Synaptics S3908 TouchComm on I2C 0x4b.
+/dts-v1/;
+/include/ "sm8450.dtsi"
+
+/ {
+    model = "OnePlus 10 Pro 5G";
+    compatible = "oneplus,negroni", "qcom,sm8450";
+
+    // First ABL bank (1.66 GiB). DarwinBoot owns the contiguous window selected by [payload.adt]
+    // owned_memory_size from the UEFI memory map; iOSPlus10 gives XNU the high bank (0x841004000, 7 GiB).
+    memory@80000000 {
+        device_type = "memory";
+        reg = <0 0x80000000 0 0x6a000000>;
+    };
+
+    reserved-memory {
+        #address-cells = <2>;
+        #size-cells = <2>;
+        ranges;
+        // Stock continuous-splash framebuffer (same region as cupid; the panel runs 1080x2412).
+        splash_region: framebuffer@b8000000 {
+            label = "cont_splash_region";
+            reg = <0 0xb8000000 0 0x2b00000>;
+            no-map;
+        };
+    };
+};
+
+// cpu0-3 Cortex-A510 (E); cpu4-6 Cortex-A710 and cpu7 Cortex-X2 (P). Measured MIDR 0xd46/0xd47/0xd48.
+&cpu0 { unixnu,cluster-type = "E"; };
+&cpu1 { unixnu,cluster-type = "E"; };
+&cpu2 { unixnu,cluster-type = "E"; };
+&cpu3 { unixnu,cluster-type = "E"; };
+&cpu4 { unixnu,cluster-type = "P"; };
+&cpu5 { unixnu,cluster-type = "P"; };
+&cpu6 { unixnu,cluster-type = "P"; };
+&cpu7 { unixnu,cluster-type = "P"; };
+
+// Stage 0: no storage, GPU or input component claims these nodes yet.

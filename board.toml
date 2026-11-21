@@ -1,9 +1,9 @@
 schema_version = 2
 
 [board]
-name = "cupid"
+name = "negroni"
 soc = "SM8450"
-description = "Xiaomi 12 (cupid)"
+description = "OnePlus 10 Pro 5G (negroni, NE2211/NE2213)"
 # The device package is linked as kits/<kit>. build-sheng-source-storage.py
 # (the sheng UFS runtime builder) hardcodes kits/sheng when it runs from the
 # assembled tree, so the kit folder must carry that name; the board itself is
@@ -16,12 +16,10 @@ soc_source = "sm8450"
 os_profile = "ios-27.0.1-24A446"
 
 [userdata]
-# Measured on the phone (PixelOS, root, 2026-11-07):
-# /dev/block/by-name/userdata -> /dev/block/sda38
-# start 25362432 (512-byte sectors), size 466862040 -> 4096-byte LBA
-# first 3170304, count 58357755, last 61528058.
-first_lba = 3170304
-last_lba = 61528058
+# NOT MEASURED YET. Read on the OnePlus 10 Pro (root): the userdata partition on UFS LUN 0, 4096-byte LBAs
+# (iOSPlus10 docs/device-facts.md). Set first_lba/last_lba from /sys/class/block/sdaN/{start,size} before flashing.
+first_lba = 0
+last_lba = 0
 lba_bytes = 4096
 
 
@@ -31,7 +29,7 @@ lba_bytes = 4096
 include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengUfs", "RamBlock"]
 
 [kernel]
-defconfig = "cupid_ios27_defconfig"
+defconfig = "negroni_ios27_defconfig"
 archives = [
   "build-corecrypto-14.py",
   "build-corecrypto-14.py --namespace",
@@ -53,7 +51,7 @@ patch_series = [
 ]
 
 [device_tree]
-source = "device:dts/cupid.dts"
+source = "device:dts/negroni.dts"
 include_dirs = ["soc:dts"]
 
 [firmware]
@@ -115,4 +113,4 @@ artwork-display-gamut = "sRGB"
 unixnu = "../UniXNU"
 
 [package.defconfig]
-"ios-27.0.1-24A446" = "cupid_ios27_defconfig"
+"ios-27.0.1-24A446" = "negroni_ios27_defconfig"
