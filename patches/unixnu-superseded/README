@@ -1,0 +1,2 @@
+Superseded against UniXNU main 8542980 (2026-11-19): 0001 is fixed upstream (try/except in kernel_symbols);
+0002 targets the old UniXNURamDiskDxe, which upstream rewrote (UNXNFAT1 packed header). Revisit 0002 when the negroni boot image is built.

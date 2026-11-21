@@ -170,12 +170,12 @@ jobs:
         if: always()
         working-directory: UniXNU
         run: |
-          LOG=$(find out/cupid -name prelink.log | head -1)
+          LOG=$(find out/negroni -name prelink.log | head -1)
           if [ -n "$LOG" ]; then
             echo "== $LOG"
             tail -5 "$LOG"
           fi
-          REPORT=$(find out/cupid -path '*/kernel/kernel.json' | head -1)
+          REPORT=$(find out/negroni -path '*/kernel/kernel.json' | head -1)
           if [ -n "$REPORT" ]; then
           python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));s=d.get("stubbed",{});m=d.get("missing",{});print("allow_missing",d.get("allow_missing"),"mapping_complete",d.get("mapping_complete"));print("stubbed_targets",sum(len(v) for v in s.values()),"sites",sum(sum(v.values()) for v in s.values()));print("missing_targets",sum(len(v) for v in m.values()));[print("owner",k,"stubbed",len(s.get(k,{})),"missing",len(m.get(k,{}))) for k in sorted(set(s)|set(m))]' "$REPORT"
           else
@@ -188,10 +188,10 @@ jobs:
         with:
           name: cupid-native-symbols
           path: |
-            UniXNU/out/cupid/*/*/tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf
-            UniXNU/out/cupid/*/*/tree/build/xnu/fileset-reference/mach.release.bcm2837.unstripped.noctf
-            UniXNU/out/cupid/*/*/kernel/*.json
-            UniXNU/out/cupid/*/*/logs/*.log
+            UniXNU/out/negroni/*/*/tree/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf
+            UniXNU/out/negroni/*/*/tree/build/xnu/fileset-reference/mach.release.bcm2837.unstripped.noctf
+            UniXNU/out/negroni/*/*/kernel/*.json
+            UniXNU/out/negroni/*/*/logs/*.log
           if-no-files-found: warn
           retention-days: 7
 
@@ -200,7 +200,7 @@ jobs:
         working-directory: UniXNU
         run: |
           export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
-          K=$(find out/cupid -path '*/kernel/kernel.macho' | head -1)
+          K=$(find out/negroni -path '*/kernel/kernel.macho' | head -1)
           [ -n "$K" ] || { echo "no kernel.macho"; exit 0; }
           {
             echo "kernel: $K"
@@ -209,7 +209,7 @@ jobs:
             echo "== segments"
             llvm-objdump --macho --private-headers "$K" 2>/dev/null | sed -n '1,90p'
             echo "== prelink counts"
-            find out/cupid -name 'kernel.json' -exec python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(sys.argv[1], "stubbed", sum(len(v) for v in d.get("stubbed", {}).values()), "missing", sum(len(v) for v in d.get("missing", {}).values()))' {} \;
+            find out/negroni -name 'kernel.json' -exec python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(sys.argv[1], "stubbed", sum(len(v) for v in d.get("stubbed", {}).values()), "missing", sum(len(v) for v in d.get("missing", {}).values()))' {} \;
           } > "$RUNNER_TEMP/kernel-diag.txt" 2>&1
           cat "$RUNNER_TEMP/kernel-diag.txt"
 
@@ -283,8 +283,8 @@ jobs:
         with:
           name: cupid-bootimg
           path: |
-            UniXNU/out/cupid/*/*/boot/boot.img
-            UniXNU/out/cupid/*/*/payload/payload.img
+            UniXNU/out/negroni/*/*/boot/boot.img
+            UniXNU/out/negroni/*/*/payload/payload.img
           if-no-files-found: error
           retention-days: 7
 
@@ -294,8 +294,8 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/logs"
           cp "$RUNNER_TEMP/status.json" "$RUNNER_TEMP/logs/" 2>/dev/null || true
-          find out/cupid -type f -name '*.log' -exec cp {} "$RUNNER_TEMP/logs/" \; 2>/dev/null || true
-          find out/cupid -type f -name '*.json' -path '*prelink*' -exec cp {} "$RUNNER_TEMP/logs/" \; 2>/dev/null || true
+          find out/negroni -type f -name '*.log' -exec cp {} "$RUNNER_TEMP/logs/" \; 2>/dev/null || true
+          find out/negroni -type f -name '*.json' -path '*prelink*' -exec cp {} "$RUNNER_TEMP/logs/" \; 2>/dev/null || true
           ls -la "$RUNNER_TEMP/logs"
 
       - name: Upload logs
@@ -309,7 +309,7 @@ jobs:
 
       - name: Remove Apple inputs
         if: always()
-        run: rm -rf out/ipsw out/feeds device/.cache/firmware out/cupid/*/*/tree/.cache/firmware
+        run: rm -rf out/ipsw out/feeds device/.cache/firmware out/negroni/*/*/tree/.cache/firmware
 
       - name: Summary
         if: always()
