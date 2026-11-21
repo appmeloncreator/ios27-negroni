@@ -148,6 +148,14 @@ jobs:
         working-directory: device
         run: scripts/build-cupid-dtb.sh
 
+      - name: Unpack the offline XNU header precache
+        run: |
+          # scripts/prepare-xnu-source.py reads the omitted DriverKit and TrustCache headers from /tmp/xnu-headers
+          # (Codemagic unpacks them into CM_BUILD_DIR; GitHub Actions needs this step).
+          mkdir -p /tmp/xnu-headers
+          tar xzf device/xnu-precache.tar.gz -C /tmp/xnu-headers
+          ls /tmp/xnu-headers/iokit/DriverKit | head -3
+
       - name: Build the kernel
         id: kernel
         working-directory: UniXNU
