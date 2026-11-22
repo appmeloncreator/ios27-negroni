@@ -44,6 +44,7 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       UNIXNU_DEVICE: ${{ github.workspace }}/device
+      HAS_SEED: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID != '' }}
       # prepare-xnu-source.py lists Apple sources through the GitHub API.
       GITHUB_TOKEN: ${{ github.token }}
     steps:
@@ -258,8 +259,12 @@ jobs:
           print(f'cupid trust bundle: {len(bundle)} bytes')
           PY
 
+      # The platform seed is never committed (README): without the UNIXNU_UNIQUE_CHIP_ID secret the run stops after
+      # the kernel, which is what CI checks while the phone is not here. The negroni firmware (Mu-Silicium negroniPkg)
+      # replaces uefi-cupid before a real payload is built.
       - name: Build the payload
         id: payload
+        if: env.HAS_SEED == 'true'
         working-directory: UniXNU
         env:
           UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
@@ -267,6 +272,7 @@ jobs:
 
       - name: Build the boot image
         id: bootimg
+        if: env.HAS_SEED == 'true'
         working-directory: UniXNU
         run: |
           ./unixnu bootimg -D ../device --uefi ../uefi-cupid \
