@@ -1135,6 +1135,10 @@ extern "C" void native_ufs_set_spin (uint32_t us) { gSpinUs = us; }
 static void hostEnableInterrupt (void)
 {
   if (gIrqMode || !&armcpu_spi_attach || !&armcpu_spi_mask) return;
+  // negroni: polled mode stays the default. The board used to stub armcpu_spi_mask to refuse (package/SourceStorage.cpp);
+  // ArmCpu now exports the real one, so the untested interrupt path is opt-in: native-ufs-irq=1.
+  uint32_t irq = 0;
+  if (!PE_parse_boot_argn ("native-ufs-irq", &irq, sizeof (irq)) || irq == 0) return;
   uint32_t mode = kUfsWaitSpin, spinUs = 0;
   if (PE_parse_boot_argn ("native-ufs-wait", &mode, sizeof (mode)) && mode <= kUfsWaitSleep) gWaitMode = mode;
   if (PE_parse_boot_argn ("native-ufs-spin-us", &spinUs, sizeof (spinUs))) gSpinUs = spinUs;

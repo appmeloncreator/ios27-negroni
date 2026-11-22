@@ -12,18 +12,10 @@
 #include <kern/thread.h>
 #include <mach/vm_types.h>
 
-// Cupid bring-up: sheng's ArmCpu fork exports the SPI mask helper the UFS
-// interrupt path probes, and the payload-addon-release patch exports
-// ml_static_mfree_prepare for NativeRamBlock. The base ArmCpu already provides
-// armcpu_spi_attach; only the mask helper is absent. Taking the address of an
-// undefined weak import is a hard link error on arm64e (authenticated pointer),
-// so provide the conservative definitions: the attach succeeds but mask
-// refuses, which leaves the transport in its working polled mode, and loader
-// memory is never released.
-extern "C" IOReturn armcpu_spi_mask(uint32_t, bool)
-{
-    return kIOReturnUnsupported;
-}
+// Cupid bring-up: the payload-addon-release patch exports ml_static_mfree_prepare
+// for NativeRamBlock; the conservative definition never releases loader memory.
+// (armcpu_spi_mask used to be stubbed here too; ArmCpu 5f37026 exports the real
+// one, and NativeUfs keeps polled mode unless native-ufs-irq=1.)
 extern "C" bool ml_static_mfree_prepare(vm_offset_t, vm_size_t)
 {
     return false;
