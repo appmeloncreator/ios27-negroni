@@ -1,10 +1,10 @@
 schema_version = 1
 
 [device]
-name = "cupid"
+name = "negroni"
 soc = "SM8450"
 os_profile = "ios-27.0.1-24A446"
-summary = "Xiaomi 12 (cupid, SM8450) running iOS 27.0.1 (24A446, arm64e) under an iPhone17,2 / D94AP identity. The kernel reaches BSD init; the active milestone is SM8450 UFS storage and the root volume."
+summary = "OnePlus 10 Pro (negroni, SM8450) running iOS 27.0.1 (24A446, arm64e) under an iPhone17,2 / D94AP identity, retargeted from the Xiaomi 12 (cupid) port, whose history the areas below still record. The kernel builds and prelinks on CI; the board is planned as a dual boot with stock OxygenOS on slot A and iOS on slot B with its own ios partition (notes/DUALBOOT.md). Nothing has booted on the phone yet."
 
 [[area]]
 id = "configuration"
