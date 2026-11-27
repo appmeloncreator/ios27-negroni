@@ -26,5 +26,5 @@
    from iOSPlus10's xnu-8796 drivers as UniXNU components.
 5. GPU: Adreno 730 (iOSPlus10's NativeAdreno / Metal2Vulkan work, written for xnu-8796).
 
-Flash only with the owner present; test with `fastboot boot` first (iOSPlus10 rules: write only `boot_a`,
-`vendor_boot_a`, `vbmeta_a`, `dtbo_a` and `userdata`; never the unique partitions).
+Flash only with the owner present; test with `fastboot boot` first (dual boot, notes/DUALBOOT.md: Android stays on slot A;
+iOS writes only `boot_b`, `vbmeta_b`, `vendor_boot_b`/`dtbo_b` if needed, and the new `ios` partition; never the unique partitions).

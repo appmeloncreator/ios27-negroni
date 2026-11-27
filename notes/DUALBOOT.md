@@ -17,15 +17,16 @@ Shrinking `userdata` **wipes Android data once** (it is reformatted); after that
 `[userdata] first_lba/last_lba` in board.toml becomes the new `ios` partition's LBAs (name kept for UniXNU).
 
 ## Boot selection
-- Slot **B**: stock OxygenOS (`boot_b`, `init_boot_b`, `vendor_boot_b`, `vbmeta_b`: never touched).
-- Slot **A**: `boot_a` = negroni UEFI (Mu-Silicum-negroni) -> DarwinBoot -> iOS 27 kernel.
-- Switch: Android -> iOS with root `bootctl set-active-boot-slot 0` (or `fastboot --set-active=a`);
-  iOS -> Android with `fastboot --set-active=b`. Later: a UEFI boot-menu entry that flips the active
+- Slot **A**: stock OxygenOS, the slot the phone shipped active on (`boot_a`, `vendor_boot_a`, `dtbo_a`, `vbmeta_a`: never touched).
+  negroni has no `init_boot` (first API level 31): Magisk patches `boot.img`.
+- Slot **B**: `boot_b` = negroni UEFI (Mu-Silicum-negroni) -> DarwinBoot -> iOS 27 kernel.
+- Switch: Android -> iOS with root `bootctl set-active-boot-slot 1` (or `fastboot --set-active=b`);
+  iOS -> Android with `fastboot --set-active=a`. Later: a UEFI boot-menu entry that flips the active
   slot attribute and resets, so no PC is needed (to research in Mu-Silicium; not assumed to exist).
 
 ## Risks / rules
 - GPT edits happen only on LUN 0 `userdata` and space after it. Never move other partitions.
-- Full backup first (all of slot A, dtbo, vbmeta, persist, modemst1/2, fsg, and the LUN 0 GPT itself).
+- Full backup first (both slots, dtbo, vbmeta, persist, modemst1/2, fsg, and the LUN 0 GPT itself).
 - Shrinking is done from TWRP/OrangeFox-style recovery booted via `fastboot boot` (not flashed), only with
   the owner present and approving.
 
@@ -36,3 +37,11 @@ Shrinking `userdata` **wipes Android data once** (it is reformatted); after that
 3. `03-plan-carve.py layout.tsv [--ios-gib 40]`: dry run; prints the shrink/new-partition `sgdisk` commands for
    recovery and the board.toml `[userdata]` values. Refuses if userdata is not last on its LUN.
    Check the GPT's entry count (`sgdisk -p`) leaves a free slot before running anything.
+
+## Phone log (NE2215, OxygenOS 15.0.0.1302(EX01), kernel 5.10.226-android12-9-o)
+- 2026-11-27: bootloader unlocked (verifiedbootstate orange). Magisk v31.1 and Oxygen Updater 7.1.0 installed (checksums
+  match their GitHub releases). fastbootd has no `fetch`, so stock boot.img must come from the full OTA.
+- 2026-11-27: KernelSU v2.1.2 GKI `android12-5.10.226_2024-11-boot.img` via `fastboot boot` (RAM only) fell into
+  recovery: the generic kernel does not boot OxygenOS here. Dropped. Phone back on stock, nothing flashed.
+- Root is on hold (owner's call). Next route when resumed: full OTA on the phone, verify download domain and signature
+  against the phone's `/system/etc/security/otacerts.zip`, extract boot.img, Magisk patch, `fastboot boot`, direct install.

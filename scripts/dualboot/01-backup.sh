@@ -9,8 +9,8 @@ SLOT=$(adb shell getprop ro.boot.slot_suffix | tr -d '\r')
 echo "active slot: $SLOT" | tee "$OUT/info.txt"
 adb shell getprop ro.build.display.id >> "$OUT/info.txt"
 # Slot A boot chain, both vbmetas/dtbo slots, and the partitions unique to this phone (never in an OTA).
-PARTS="boot_a init_boot_a vendor_boot_a dtbo_a vbmeta_a vbmeta_system_a vbmeta_vendor_a
-       boot_b init_boot_b vendor_boot_b dtbo_b vbmeta_b
+PARTS="boot_a vendor_boot_a dtbo_a vbmeta_a vbmeta_system_a vbmeta_vendor_a
+       boot_b vendor_boot_b dtbo_b vbmeta_b
        persist modemst1 modemst2 fsg fsc devinfo oplusreserve1 oplusreserve2"
 for p in $PARTS; do
   if su_ "test -e /dev/block/by-name/$p && echo y" | grep -q y; then
