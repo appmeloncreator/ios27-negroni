@@ -13,7 +13,7 @@
 
 ## Needs the phone
 
-1. **userdata location**: `board.toml [userdata] first_lba/last_lba` are 0. Read `/sys/class/block/sdaN/{start,size}`
+1. **iOS partition (dual boot, notes/DUALBOOT.md)**: shrink userdata, add `ios`, then set its LBAs. Old note: `board.toml [userdata] first_lba/last_lba` are 0. Read `/sys/class/block/sdaN/{start,size}`
    for `userdata` (UFS LUN 0, 4096-byte LBAs) on rooted stock OxygenOS.
 2. **UEFI firmware**: switch `[firmware]` and the CI checkout from `obaosp/uefi-cupid` (Xiaomi 12) to
    [pawlickerr/Mu-Silicum-negroni](https://github.com/pawlickerr/Mu-Silicum-negroni) (BSD-2-Clause, `negroniPkg`,

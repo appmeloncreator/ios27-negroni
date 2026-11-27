@@ -1,0 +1,30 @@
+# Dual boot: OxygenOS + iOS 27 on negroni
+
+## Problem
+A/B slots give two *boot chains*, but both slots share one `userdata`. The original plan wrote the iOS root
+into `userdata`, which would destroy Android. A real dual boot needs iOS to have its own partition.
+
+## Design (the public Windows-on-ARM method for OnePlus/Snapdragon phones)
+WOA projects (e.g. the OnePlus 6/7/8/9 and SM8450 Renegade/WOA guides) shrink `userdata` and add new GPT
+partitions after it from a recovery shell with `parted`/`sgdisk`. We do the same, with one partition:
+
+| Partition | Size | Use |
+|-----------|------|-----|
+| `userdata` | shrunk (e.g. 256 GB phone -> ~160 GB) | Android, unchanged role |
+| `ios` (new) | ~64 GB | iOS 27 root (HFS+/APFS image), `board.toml [userdata]` points here |
+
+Shrinking `userdata` **wipes Android data once** (it is reformatted); after that both systems keep their data.
+`[userdata] first_lba/last_lba` in board.toml becomes the new `ios` partition's LBAs (name kept for UniXNU).
+
+## Boot selection
+- Slot **B**: stock OxygenOS (`boot_b`, `init_boot_b`, `vendor_boot_b`, `vbmeta_b`: never touched).
+- Slot **A**: `boot_a` = negroni UEFI (Mu-Silicum-negroni) -> DarwinBoot -> iOS 27 kernel.
+- Switch: Android -> iOS with root `bootctl set-active-boot-slot 0` (or `fastboot --set-active=a`);
+  iOS -> Android with `fastboot --set-active=b`. Later: a UEFI boot-menu entry that flips the active
+  slot attribute and resets, so no PC is needed (to research in Mu-Silicium; not assumed to exist).
+
+## Risks / rules
+- GPT edits happen only on LUN 0 `userdata` and space after it. Never move other partitions.
+- Full backup first (all of slot A, dtbo, vbmeta, persist, modemst1/2, fsg, and the LUN 0 GPT itself).
+- Shrinking is done from TWRP/OrangeFox-style recovery booted via `fastboot boot` (not flashed), only with
+  the owner present and approving.

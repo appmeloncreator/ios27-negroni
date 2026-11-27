@@ -16,7 +16,8 @@ soc_source = "sm8450"
 os_profile = "ios-27.0.1-24A446"
 
 [userdata]
-# NOT MEASURED YET. Read on the OnePlus 10 Pro (root): the userdata partition on UFS LUN 0, 4096-byte LBAs
+# Dual boot (notes/DUALBOOT.md): these are the LBAs of the new `ios` partition carved after a shrunk
+# userdata, NOT Android's userdata. NOT MEASURED YET. Read on the OnePlus 10 Pro (root): the userdata partition on UFS LUN 0, 4096-byte LBAs
 # (iOSPlus10 docs/device-facts.md). Set first_lba/last_lba from /sys/class/block/sdaN/{start,size} before flashing.
 first_lba = 0
 last_lba = 0
