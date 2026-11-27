@@ -43,6 +43,8 @@ archives = [
   "build-fileset-release-reference.py --tree . --lto",
   "component:ShengUfs",
   "component:RamBlock",
+  # Display: the owned GOP backend bound to the original IOMobileFramebufferLegacy (trimmed from UniXNU-sheng).
+  "build-gop-legacy-display-27.py",
   "build-sheng-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446",
 ]
 config_fragments = ["arch:configs/common.config", "soc:configs/sm8450.config", "os:configs/ipados.config"]
@@ -168,10 +170,6 @@ sleep-disabled = 1
 [adt.product.string]
 # The framebuffer path is 8-bit until the panel driver lands; the panel is P3.
 artwork-display-gamut = "sRGB"
-
-[os_overrides."ipados-27.0.1-24A446"]
-# As on vermeer: the profile's prelink regression policy is written against the reference board.
-remove = ["kernel.prelink.regression_policy"]
 
 [package]
 unixnu = "../UniXNU"

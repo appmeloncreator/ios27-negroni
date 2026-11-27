@@ -8,7 +8,8 @@ CONFIG_XNU_ARMVIRT_PLATFORM=n
 CONFIG_XNU_KERNEL_CHAINED_FIXUPS=y
 # SM8450 UFS uses the waipio-adapted ShengUfs tree below.
 # CONFIG_XNU_NATIVE_ADRENO is not set
-# CONFIG_XNU_NATIVE_LEGACY_DISPLAY is not set
+# GopFramebuffer's legacy display: scripts/build-gop-legacy-display-27.py builds libNativeLegacyDisplay.late.a.
+CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y
 # SM8450 UFS source storage: ShengUfs tree adapted to waipio; the cupid dummy
 # policy directory satisfies the build checks and the driver forces
 # NATIVE_VERIFIED_BLOCK=0 for the first root bring-up.
