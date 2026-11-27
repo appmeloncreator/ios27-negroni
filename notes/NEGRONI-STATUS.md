@@ -18,12 +18,17 @@
 
 1. **iOS partition (dual boot, notes/DUALBOOT.md)**: shrink userdata, add `ios`, then set its LBAs. Old note: `board.toml [userdata] first_lba/last_lba` are 0. Read `/sys/class/block/sdaN/{start,size}`
    for `userdata` (UFS LUN 0, 4096-byte LBAs) on rooted stock OxygenOS.
-2. **UEFI firmware**: switch `[firmware]` and the CI checkout from `obaosp/uefi-cupid` (Xiaomi 12) to
-   [pawlickerr/Mu-Silicum-negroni](https://github.com/pawlickerr/Mu-Silicum-negroni) (BSD-2-Clause, `negroniPkg`,
-   `Platforms/OnePlus/negroniPkg/negroni.dsc`, FD `SILICIUM_UEFI`). Its Qualcomm DXE binaries are not in
-   Project-Silicium/Device-Binaries; they come from the phone's own stock firmware (iOSPlus10
-   `docs/uefi-binaries.md`, `scripts/uefi/prepare.sh`) and stay out of git. negroni's Mu tree has no
-   `Gic-Spurious.patch`; carry cupid's when it is needed.
+2. **UEFI firmware: built locally 2026-11-27** (`backup/firmware/negroni-SILICIUM_UEFI-DEBUG.fd`, 3 MiB, sha256
+   25604855..., not in git). Inputs: the phone's stock `uefi.img` (BOOT.MXF.2.0-00925.2-WAIPIO-1.560195.4, from the
+   verified OTA); iOSPlus10's MIT pipeline (`scripts/uefi/patch-dxe.sh`, `binaries.py`, `build-macos.sh`): all 7 r0q
+   DXE patches ported at the same offsets iOSPlus10 documents (ClockDxe 0xedd0, PmicDxe 0x3e70/0x3e84, SPMI 0x2e80,
+   TzDxeLA byte 0xf55c, UFSDxe 0xcad0, UsbConfigDxe 0x51d8, UsbMsdDxe 0x40d0); every Binaries/negroni path
+   negroniPkg references exists. Tree: akshaynexus/Mu-Silicum-negroni 4b524ab (fork of pawlickerr's, already
+   carrying UniXNUPkg + DarwinBoot), built against upstream UniXNU fdf81ea; the image contains UniXNU.efi,
+   UniXNUDxe.efi and DarwinBoot.efi. Native macOS build with Homebrew llvm/lld/nasm (installed for this).
+   CI still builds cupid's firmware: the Qualcomm DXEs cannot go to GitHub, so the negroni firmware, payload and
+   boot image are built on the Mac. Untested on the phone. Note: that Mu fork widens the kernel RAM window to
+   7 GiB for iOSPlus10's xnu-8796; check it against this board's payload before the first boot.
 3. **Platform seed**: set the `UNIXNU_UNIQUE_CHIP_ID` repository secret, then the payload and boot image build.
 4. Display: **switched to iPadOS 27.0.1 (24A446, iPad17,3 / J820AP)** on 2026-11-27 (owner's choice) so UniXNU's
    GopFramebuffer applies. As on vermeer, the kernel does not link a display stack yet: AppleM2ScalerCSCDriver's
