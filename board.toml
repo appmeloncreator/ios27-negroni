@@ -10,10 +10,12 @@ description = "OnePlus 10 Pro 5G (negroni, NE2211/NE2213)"
 # still cupid. This only changes the package folder, not any output name.
 kit = "sheng"
 soc_source = "sm8450"
-# iPhone-flavoured iOS 27 profile. The profile is shipped in this repository
-# under profiles/os/ and installed into the UniXNU checkout by
-# scripts/install-os-profile.sh; UniXNU main does not carry it yet.
-os_profile = "ios-27.0.1-24A446"
+# iPadOS 27.0.1 (24A446) for iPad17,3 / J820AP, from UniXNU main. Chosen over the
+# iPhone17,2 iOS 27 profile (profiles/os/, kept for reference) because UniXNU's
+# GopFramebuffer display supports this ABI and not the iPhone one; the Redmi K70
+# (qusno1/UniXNU-vermeer) gets a screen the same way. The ADT identity is the
+# profile's (iPad17,3): the board runs that image, it does not impersonate anything.
+os_profile = "ipados-27.0.1-24A446"
 
 [userdata]
 # Dual boot (notes/DUALBOOT.md): these are the LBAs of the new `ios` partition carved after a shrunk
@@ -27,22 +29,23 @@ lba_bytes = 4096
 [components]
 # Stage 0. ArmDTPlatform, ArmCpu and XnuPrelink also come from the arm64e arch
 # profile; they are repeated here because arrays replace inherited arrays.
-include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "ShengUfs", "RamBlock"]
+include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "AppleKeyStoreState", "ShengUfs", "RamBlock"]
 
 [kernel]
-defconfig = "negroni_ios27_defconfig"
+defconfig = "negroni_defconfig"
 archives = [
   "build-corecrypto-14.py",
   "build-corecrypto-14.py --namespace",
   "component:ArmDTPlatform",
   "component:ArmCpu",
   "build-libpthread-kernel.py",
+  "component:AppleKeyStoreState",
   "build-fileset-release-reference.py --tree . --lto",
   "component:ShengUfs",
   "component:RamBlock",
   "build-sheng-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446",
 ]
-config_fragments = ["arch:configs/common.config", "soc:configs/sm8450.config", "os:configs/ios.config"]
+config_fragments = ["arch:configs/common.config", "soc:configs/sm8450.config", "os:configs/ipados.config"]
 patch_series = [
   "arch:patches/xnu/series",
   "soc:patches/xnu-12377/series",
@@ -50,6 +53,58 @@ patch_series = [
   "device:patches/xnu/series",
   "device:patches/xnu-12377/series",
 ]
+
+# Prelink roots for the ipados-27.0.1-24A446 kernelcache, copied from qusno1/UniXNU-vermeer (same profile):
+# the profile's 31 roots leave an AppleM2ScalerCSCDriver reference stubbed that its regression policy forbids;
+# the reference board's list adds the USB device/host stacks.
+[kernel.prelink]
+roots = [
+  "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib",
+  "com.apple.driver.AppleARMPlatform",
+  "com.apple.driver.AppleARMWatchdogTimer",
+  "com.apple.driver.AppleAudioClockLibs",
+  "com.apple.driver.AppleEffaceableStorage",
+  "com.apple.driver.AppleIISController",
+  "com.apple.driver.AppleM2ScalerCSCDriver",
+  "com.apple.driver.AppleMobileFileIntegrity",
+  "com.apple.driver.ApplePMGR",
+  "com.apple.driver.IODARTFamily",
+  "com.apple.filesystems.apfs",
+  "com.apple.iokit.CoreAnalyticsFamily",
+  "com.apple.iokit.IOAVFamily",
+  "com.apple.iokit.IOAudio2Family",
+  "com.apple.iokit.IOCECFamily",
+  "com.apple.iokit.IOCryptoAcceleratorFamily",
+  "com.apple.iokit.IOGPUFamily",
+  "com.apple.iokit.IOHDCPFamily",
+  "com.apple.iokit.IOMobileGraphicsFamily",
+  "com.apple.iokit.IOReportFamily",
+  "com.apple.iokit.IOSlowAdaptiveClockingFamily",
+  "com.apple.iokit.IOStorageFamily",
+  "com.apple.iokit.IOSurface",
+  "com.apple.kec.Libm",
+  "com.apple.kec.corecrypto",
+  "com.apple.kext.AppleMatch",
+  "com.apple.kext.CoreTrust",
+  "com.apple.security.AppleImage4",
+  "com.apple.security.sandbox",
+  "com.apple.iokit.IOHIDFamily",
+  "com.apple.iokit.IOHIDEventDriver",
+  "com.apple.iokit.IOUSBDeviceFamily",
+  "com.apple.driver.AppleUSBXDCI",
+  "com.apple.driver.AppleUSBDeviceMux",
+  "com.apple.iokit.IOUSBHostFamily",
+  "com.apple.driver.usb.AppleUSBXHCI",
+  "com.apple.driver.usb.AppleUSBHub",
+  "com.apple.driver.usb.AppleUSBHostCompositeDevice",
+  "com.apple.driver.usb.IOUSBHostHIDDevice",
+  "com.apple.iokit.IOUSBMassStorageDriver",
+  "com.apple.iokit.IOSCSIArchitectureModelFamily",
+  "com.apple.iokit.IOSCSIBlockCommandsDevice",
+  "!com.apple.driver.AppleOnboardSerial",
+  "!com.apple.driver.AppleSMC",
+]
+
 
 [device_tree]
 source = "device:dts/negroni.dts"
@@ -85,7 +140,7 @@ dtb_node = [{ path = "/reserved-memory/splash_region", props = [{ name = "label"
 volume = "CUPIDESP"
 size_mib = 176
 loader = "firmware"
-title = "iOS 27"
+title = "iPadOS 27"
 dram_size = "0x80000000"
 # vermeer-root-partition=ios: ShengUfs (qusno1 fork bf21739, applied here) reads the root image from the GPT
 # partition named "ios" (dual boot, notes/DUALBOOT.md) instead of Android's userdata. The argument keeps the
@@ -94,8 +149,9 @@ panic_screen = true
 kernel_args = ["-v", "serial=3", "debug=0x14e", "kt_fixed_zones=120", "-no_slto_panic", "use_contiguous_hint=0", "native-source-storage=1", "native-ufs-root=1", "vermeer-root-partition=ios", "amfi_get_out_of_my_way=1"]
 
 [payload.adt]
-# SM8450 msm-id 457 (0x1C9), from the vendor DTS qcom,msm-id.
-chip_id = "457"
+# The ADT chip-id is the profile's product chip (J820AP 0x8142), as on vermeer; the
+# profile reads it from here. SM8450's own msm-id is 457 (0x1C9).
+chip_id = "8142"
 # Measured /proc/iomem: the largest contiguous System RAM run is
 # 0x840000000-0x97fffffff (5 GiB) with a reserved tail from 0x96ef68000.
 # 0x12e000000 (4.6875 GiB) stays below that tail.
@@ -113,8 +169,12 @@ sleep-disabled = 1
 # The framebuffer path is 8-bit until the panel driver lands; the panel is P3.
 artwork-display-gamut = "sRGB"
 
+[os_overrides."ipados-27.0.1-24A446"]
+# As on vermeer: the profile's prelink regression policy is written against the reference board.
+remove = ["kernel.prelink.regression_policy"]
+
 [package]
 unixnu = "../UniXNU"
 
 [package.defconfig]
-"ios-27.0.1-24A446" = "negroni_ios27_defconfig"
+"ipados-27.0.1-24A446" = "negroni_defconfig"

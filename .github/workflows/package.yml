@@ -11,8 +11,8 @@ on:
       os:
         description: "OS profile of the images"
         type: choice
-        options: ["ios-27.0.1-24A446"]
-        default: "ios-27.0.1-24A446"
+        options: ["ipados-27.0.1-24A446"]
+        default: "ipados-27.0.1-24A446"
 
 permissions:
   contents: read

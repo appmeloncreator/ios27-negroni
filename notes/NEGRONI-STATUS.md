@@ -1,4 +1,4 @@
-# OnePlus 10 Pro (negroni) iOS 27: status
+# OnePlus 10 Pro (negroni) iPadOS 27: status
 
 ## Done (CI, no phone)
 
@@ -25,12 +25,12 @@
    `docs/uefi-binaries.md`, `scripts/uefi/prepare.sh`) and stay out of git. negroni's Mu tree has no
    `Gic-Spurious.patch`; carry cupid's when it is needed.
 3. **Platform seed**: set the `UNIXNU_UNIQUE_CHIP_ID` repository secret, then the payload and boot image build.
-4. Display (1080x2412 Samsung panel, splash `0xb8000000`): UniXNU's GopFramebuffer (UEFI GOP framebuffer, no GPU
-   needed) lists only `ipados-17.7.11-21H461` and `ipados-27.0.1-24A446` as supported OS ABIs, not this board's
-   `ios-27.0.1-24A446` (iPhone17,2). Redmi K70 (vermeer, SM8550) gets a screen on iPadOS 27 by using that profile.
-   Options: switch negroni to the iPadOS 27 profile (iPad17,3 / J820AP), or adapt GopFramebuffer to the iPhone17,2
-   MobileFramebuffer ABI. Owner's call. Touch (Synaptics S3908 TouchComm, I2C `0x4b`): no UniXNU component yet; port
-   from iOSPlus10's xnu-8796 driver after the display works.
+4. Display: **switched to iPadOS 27.0.1 (24A446, iPad17,3 / J820AP)** on 2026-11-27 (owner's choice) so UniXNU's
+   GopFramebuffer applies. As on vermeer, the kernel does not link a display stack yet: AppleM2ScalerCSCDriver's
+   reference to IOMobileFramebufferLegacy stays stubbed (prelink regression policy suspended in `[os_overrides]`)
+   until the reference board's legacy-display binding (build-gop-legacy-display-27.py and its ABI fixtures) is
+   imported and CONFIG_XNU_NATIVE_LEGACY_DISPLAY is enabled. Panel 1080x2412, splash `0xb8000000`.
+   Touch (Synaptics S3908 TouchComm, I2C `0x4b`): port from iOSPlus10's xnu-8796 driver after the display works.
 5. GPU: Adreno 730 (iOSPlus10's NativeAdreno / Metal2Vulkan work, written for xnu-8796).
 
 Flash only with the owner present; test with `fastboot boot` first (dual boot, notes/DUALBOOT.md: Android stays on slot A;

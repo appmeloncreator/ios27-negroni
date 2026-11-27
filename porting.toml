@@ -3,8 +3,8 @@ schema_version = 1
 [device]
 name = "negroni"
 soc = "SM8450"
-os_profile = "ios-27.0.1-24A446"
-summary = "OnePlus 10 Pro (negroni, SM8450) running iOS 27.0.1 (24A446, arm64e) under an iPhone17,2 / D94AP identity, retargeted from the Xiaomi 12 (cupid) port, whose history the areas below still record. The kernel builds and prelinks on CI; the board is planned as a dual boot with stock OxygenOS on slot A and iOS on slot B with its own ios partition (notes/DUALBOOT.md). Nothing has booted on the phone yet."
+os_profile = "ipados-27.0.1-24A446"
+summary = "OnePlus 10 Pro (negroni, SM8450) running iPadOS 27.0.1 (24A446, arm64e, iPad17,3 / J820AP image, chosen for GopFramebuffer display support), retargeted from the Xiaomi 12 (cupid) port, whose history the areas below still record. The kernel builds and prelinks on CI; the board is planned as a dual boot with stock OxygenOS on slot A and iOS on slot B with its own ios partition (notes/DUALBOOT.md). Nothing has booted on the phone yet."
 
 [[area]]
 id = "configuration"
@@ -33,7 +33,7 @@ configuration = [
 procedure = [
     "Read https://unixnu.com/porting/device-repository and https://unixnu.com/porting/records.",
     "Run scripts/install-os-profile.sh ../UniXNU to install the iPhone 27 profile into the UniXNU checkout.",
-    "Run ./unixnu defconfig negroni_ios27_defconfig -D ../UniXNU-cupid, ./unixnu fetch -D ../UniXNU-cupid, ./unixnu status --json -D ../UniXNU-cupid.",
+    "Run ./unixnu defconfig negroni_defconfig -D ../UniXNU-cupid, ./unixnu fetch -D ../UniXNU-cupid, ./unixnu status --json -D ../UniXNU-cupid.",
     "Run .github/workflows/userdata.yml on a macOS runner to build the iOS 27 userdata image; download the chunks and flash it with fastboot flash userdata.",
 ]
 findings = [
@@ -345,7 +345,7 @@ result = "boot-v4-ios27-ufsread.img on cupid: with SMMU stream 0xe0, SSU/TUR com
 [[area]]
 id = "display"
 status = "planned"
-components = []
+components = ["GopFramebuffer"]
 paths = [
     "package/*Display*",
     "package/*Framebuffer*",
@@ -528,7 +528,7 @@ evidence = []
 [[area]]
 id = "power"
 status = "planned"
-components = []
+components = ["AppleKeyStoreState"]
 paths = [
     "package/*Power*",
     "package/*Battery*",

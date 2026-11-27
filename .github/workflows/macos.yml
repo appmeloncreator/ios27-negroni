@@ -118,17 +118,17 @@ jobs:
         id: status
         working-directory: UniXNU
         run: |
-          ./unixnu defconfig negroni_ios27_defconfig -D ../device
+          ./unixnu defconfig negroni_defconfig -D ../device
           ./unixnu fetch -D ../device
           ./unixnu status --json -D ../device | tee "$RUNNER_TEMP/status.json"
           python3 - "$RUNNER_TEMP/status.json" <<'PY'
           import json, sys
           status = json.load(open(sys.argv[1]))
           text = json.dumps(status)
-          for needle in ("ios-27.0.1-24A446", "arm64e", "sm8450", "negroni_ios27"):
+          for needle in ("ipados-27.0.1-24A446", "arm64e", "sm8450", "negroni_defconfig"):
               if needle not in text:
                   sys.exit(f"::error::resolved status is missing {needle}")
-          print("status resolves the iOS 27 arm64e profile, the sm8450 source and the cupid defconfig")
+          print("status resolves the iPadOS 27 arm64e profile, the sm8450 source and the negroni defconfig")
           PY
 
       - name: Install the XnuPrelink reviewed symbols
