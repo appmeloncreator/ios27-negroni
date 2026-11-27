@@ -61,7 +61,13 @@ static void rootDiagnosticFailure (const char *reason);
 // root image was flashed over the whole userdata partition; this board keeps Android's
 // userdata and stores the root image in its own GPT partition, so the name is selected by
 // the boot argument vermeer-root-partition at start time. The default keeps sheng working.
+//
+// The definition lives in the unnamed namespace (as in qusno1/ShengUfs HEAD): RootLayout.h is
+// included inside the parser's anonymous namespace, so its extern names
+// (anonymous namespace)::gRootPartitionName; a global definition made the use ambiguous.
+namespace {
 const char *gRootPartitionName = "userdata";
+}
 
 extern "C" {
 // Optional passive observer; absent in ordinary builds. It may run while a
