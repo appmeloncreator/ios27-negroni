@@ -33,7 +33,7 @@ configuration = [
 procedure = [
     "Read https://unixnu.com/porting/device-repository and https://unixnu.com/porting/records.",
     "Run scripts/install-os-profile.sh ../UniXNU to install the iPhone 27 profile into the UniXNU checkout.",
-    "Run ./unixnu defconfig cupid_ios27_defconfig -D ../UniXNU-cupid, ./unixnu fetch -D ../UniXNU-cupid, ./unixnu status --json -D ../UniXNU-cupid.",
+    "Run ./unixnu defconfig negroni_ios27_defconfig -D ../UniXNU-cupid, ./unixnu fetch -D ../UniXNU-cupid, ./unixnu status --json -D ../UniXNU-cupid.",
     "Run .github/workflows/userdata.yml on a macOS runner to build the iOS 27 userdata image; download the chunks and flash it with fastboot flash userdata.",
 ]
 findings = [
@@ -186,7 +186,7 @@ inputs = [
 configuration = [
     "dts/sm8450.dtsi: 8 CPUs at MPIDR Affinity1 0x000-0x700; 4x Cortex-A510, 3x Cortex-A710, 1x Cortex-X2.",
     "GIC distributor 0x17100000 (0x10000), redistributors 0x17180000 (0x200000), 0x40000 stride, interrupt cells 4.",
-    "dts/cupid.dts marks cpu0-3 as the E cluster and cpu4-7 as the P cluster.",
+    "dts/negroni.dts marks cpu0-3 as the E cluster and cpu4-7 as the P cluster.",
     "soc:patches/xnu/series raises MAX_CPUS to 8 and reads the core number from Affinity0/Affinity1 for BCM2837 targets.",
 ]
 procedure = [
@@ -209,7 +209,7 @@ next_action = [
 
 [[area.evidence]]
 kind = "source"
-reference = "dts/cupid.dts"
+reference = "dts/negroni.dts"
 result = "Board CPU clusters and memory/splash regions."
 
 [[area.evidence]]
@@ -245,7 +245,7 @@ inputs = [
 ]
 configuration = [
     "board.toml [payload.adt] owned_memory_size = 0x80000000 (2 GiB) matches the measured run.",
-    "dts/cupid.dts memory@80000000 describes a 2 GiB nominal handoff range.",
+    "dts/negroni.dts memory@80000000 describes a 2 GiB nominal handoff range.",
 ]
 procedure = [
     "Dump the live ABL/UEFI memory map over UART or fastboot oem command.",
