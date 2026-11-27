@@ -28,3 +28,11 @@ Shrinking `userdata` **wipes Android data once** (it is reformatted); after that
 - Full backup first (all of slot A, dtbo, vbmeta, persist, modemst1/2, fsg, and the LUN 0 GPT itself).
 - Shrinking is done from TWRP/OrangeFox-style recovery booted via `fastboot boot` (not flashed), only with
   the owner present and approving.
+
+## Scripts (scripts/dualboot/, nothing writes to the phone)
+1. `01-backup.sh`: rooted adb; dd-pulls slot A/B boot chain, persist/modemst/fsg/fsc/devinfo and the userdata
+   LUN's primary + backup GPT into `backup/` (gitignored), with SHA256SUMS.
+2. `02-measure.sh`: partition table of the userdata LUN as TSV (4 KiB LBAs).
+3. `03-plan-carve.py layout.tsv [--ios-gib 64]`: dry run; prints the shrink/new-partition `sgdisk` commands for
+   recovery and the board.toml `[userdata]` values. Refuses if userdata is not last on its LUN.
+   Check the GPT's entry count (`sgdisk -p`) leaves a free slot before running anything.
