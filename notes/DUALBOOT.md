@@ -10,8 +10,8 @@ partitions after it from a recovery shell with `parted`/`sgdisk`. We do the same
 
 | Partition | Size | Use |
 |-----------|------|-----|
-| `userdata` | shrunk (e.g. 256 GB phone -> ~160 GB) | Android, unchanged role |
-| `ios` (new) | ~64 GB | iOS 27 root (HFS+/APFS image), `board.toml [userdata]` points here |
+| `userdata` | shrunk (128 GB phone: ~110 GB -> ~70 GB) | Android, unchanged role |
+| `ios` (new) | ~40 GB | iOS 27 root (HFS+/APFS image), `board.toml [userdata]` points here |
 
 Shrinking `userdata` **wipes Android data once** (it is reformatted); after that both systems keep their data.
 `[userdata] first_lba/last_lba` in board.toml becomes the new `ios` partition's LBAs (name kept for UniXNU).
@@ -33,6 +33,6 @@ Shrinking `userdata` **wipes Android data once** (it is reformatted); after that
 1. `01-backup.sh`: rooted adb; dd-pulls slot A/B boot chain, persist/modemst/fsg/fsc/devinfo and the userdata
    LUN's primary + backup GPT into `backup/` (gitignored), with SHA256SUMS.
 2. `02-measure.sh`: partition table of the userdata LUN as TSV (4 KiB LBAs).
-3. `03-plan-carve.py layout.tsv [--ios-gib 64]`: dry run; prints the shrink/new-partition `sgdisk` commands for
+3. `03-plan-carve.py layout.tsv [--ios-gib 40]`: dry run; prints the shrink/new-partition `sgdisk` commands for
    recovery and the board.toml `[userdata]` values. Refuses if userdata is not last on its LUN.
    Check the GPT's entry count (`sgdisk -p`) leaves a free slot before running anything.

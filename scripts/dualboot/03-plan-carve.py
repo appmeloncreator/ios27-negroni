@@ -6,7 +6,7 @@ Prints the sgdisk commands to run later from a recovery shell (owner present) an
 import argparse, sys
 
 ap = argparse.ArgumentParser()
-ap.add_argument("layout"); ap.add_argument("--ios-gib", type=int, default=64)
+ap.add_argument("layout"); ap.add_argument("--ios-gib", type=int, default=40)
 ap.add_argument("--min-android-gib", type=int, default=32)
 a = ap.parse_args()
 LBA = 4096; ALIGN = 256  # 1 MiB in 4 KiB LBAs
