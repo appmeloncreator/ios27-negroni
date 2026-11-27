@@ -30,7 +30,13 @@
    reference to IOMobileFramebufferLegacy stays stubbed (prelink regression policy suspended in `[os_overrides]`)
    until the reference board's legacy-display binding (build-gop-legacy-display-27.py and its ABI fixtures) is
    imported and CONFIG_XNU_NATIVE_LEGACY_DISPLAY is enabled. Panel 1080x2412, splash `0xb8000000`.
-   Touch (Synaptics S3908 TouchComm, I2C `0x4b`): port from iOSPlus10's xnu-8796 driver after the display works.
+   Touch: measured on the phone without root (2026-11-27, OxygenOS 15.0.0.1302): Linux driver `synaptics-s3908` at
+   I2C bus 6 address `0x4b`, controller `/soc/990000.i2c` (QUPv3 serial engine at 0x990000), supplies rpmh LDO C3 and
+   C6, pinctrl `f000000.pinctrl`, input `touchpanel` with 10 slots, X 0..5759, Y 0..12863 (5.33x the 1080x2412
+   panel), direct-touch. The node exposes `trusted_touch_*` (Qualcomm trusted touch, the QUP can be handed to a
+   secure VM). The reset/interrupt GPIOs and the soc device tree need root (/proc/device-tree/soc is denied).
+   iOSPlus10 has no touch driver source, only docs; sheng's TouchProbe is a Novatek SPI controller. A negroni
+   TouchComm-over-GENI-I2C driver is written from the protocol, not from the GPL Linux driver.
 5. GPU: Adreno 730 (iOSPlus10's NativeAdreno / Metal2Vulkan work, written for xnu-8796).
 
 Flash only with the owner present; test with `fastboot boot` first (dual boot, notes/DUALBOOT.md: Android stays on slot A;
