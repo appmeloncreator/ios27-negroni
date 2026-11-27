@@ -11,7 +11,7 @@ adb shell getprop ro.build.display.id >> "$OUT/info.txt"
 # Slot A boot chain, both vbmetas/dtbo slots, and the partitions unique to this phone (never in an OTA).
 PARTS="boot_a vendor_boot_a dtbo_a vbmeta_a vbmeta_system_a vbmeta_vendor_a
        boot_b vendor_boot_b dtbo_b vbmeta_b
-       persist modemst1 modemst2 fsg fsc devinfo oplusreserve1 oplusreserve2"
+       persist modemst1 modemst2 fsg fsc devinfo oplusreserve1 oplusreserve2 oplusreserve3 oplusreserve4 oplusreserve5"
 for p in $PARTS; do
   if su_ "test -e /dev/block/by-name/$p && echo y" | grep -q y; then
     su_ "dd if=/dev/block/by-name/$p bs=1M 2>/dev/null" > "$OUT/$p.img"

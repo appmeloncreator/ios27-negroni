@@ -45,3 +45,13 @@ Shrinking `userdata` **wipes Android data once** (it is reformatted); after that
   recovery: the generic kernel does not boot OxygenOS here. Dropped. Phone back on stock, nothing flashed.
 - Root is on hold (owner's call). Next route when resumed: full OTA on the phone, verify download domain and signature
   against the phone's `/system/etc/security/otacerts.zip`, extract boot.img, Magisk patch, `fastboot boot`, direct install.
+- 2026-11-27: stock images from the official NE2213 15.0.0.1302(EX01) full OTA (gauss-componentotamanual.allawnofs.com,
+  found through the catalog iOSPlus10's fetch-stock-ota.sh uses). Its whole-file signature verifies against the phone's
+  own `local_OTA.x509.pem` (otacerts.zip). boot/vendor_boot/dtbo are byte-identical to the phone's `_a` partitions.
+- 2026-11-27: Magisk v31.1-patched boot.img RAM-booted (`fastboot boot`, nothing flashed); Shell granted root.
+  `01-backup.sh` -> `backup/54bebf40-20261127-181954/` (both slots' boot chain, persist, modemst1/2, fsg, fsc, devinfo,
+  oplusreserve1-5, sda primary + backup GPT, SHA256SUMS). Not in git.
+- Layout (02-measure.sh): userdata = sda14 is last on sda; disk 30271488 LBAs; GPT entry array is one 4 KiB block
+  (32 entries, 14 used), so `ios` fits as entry 15. userdata type 1b81e7e6-f50d-419b-a739-2aeef8da3335, unique
+  b0b9f713-0c6a-e754-5d67-b95921cddba1. sgdisk 1.0.9.2 is on the phone. Plan (40 GiB): userdata 2839276..19785471
+  (64.6 GiB), ios 19785472..30271481.

@@ -18,11 +18,12 @@ soc_source = "sm8450"
 os_profile = "ipados-27.0.1-24A446"
 
 [userdata]
-# Dual boot (notes/DUALBOOT.md): these are the LBAs of the new `ios` partition carved after a shrunk
-# userdata, NOT Android's userdata. NOT MEASURED YET. Read on the OnePlus 10 Pro (root): the userdata partition on UFS LUN 0, 4096-byte LBAs
-# (iOSPlus10 docs/device-facts.md). Set first_lba/last_lba from /sys/class/block/sdaN/{start,size} before flashing.
-first_lba = 0
-last_lba = 0
+# Dual boot (notes/DUALBOOT.md): the LBAs of the planned `ios` partition (sda #15) after a shrunk userdata,
+# NOT Android's userdata. Measured on the phone 2026-11-27 (root): userdata = sda14, 4096-byte LBAs
+# 2839276..30271482 (104.6 GiB); GPT last usable LBA 30271482, 32 entries (14 used). 03-plan-carve.py with
+# --ios-gib 40 gives userdata 2839276..19785471 and ios 19785472..30271481. The partition is NOT created yet.
+first_lba = 19785472
+last_lba = 30271481
 lba_bytes = 4096
 
 
