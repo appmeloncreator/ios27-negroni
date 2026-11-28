@@ -55,3 +55,19 @@ Shrinking `userdata` **wipes Android data once** (it is reformatted); after that
   (32 entries, 14 used), so `ios` fits as entry 15. userdata type 1b81e7e6-f50d-419b-a739-2aeef8da3335, unique
   b0b9f713-0c6a-e754-5d67-b95921cddba1. sgdisk 1.0.9.2 is on the phone. Plan (40 GiB): userdata 2839276..19785471
   (64.6 GiB), ios 19785472..30271481.
+
+## Creating the `ios` partition (needs the owner's OK: wipes Android's data once)
+Measured layout (2026-11-27): sda14 `userdata` 2839276..30271482, last usable LBA 30271482, 32 GPT entries (14 used),
+userdata type 1b81e7e6-f50d-419b-a739-2aeef8da3335, unique b0b9f713-0c6a-e754-5d67-b95921cddba1, sgdisk 1.0.9.2 on the phone.
+Root comes from a RAM-booted Magisk image (backup/stock/magisk_patched.img); nothing is flashed for it.
+
+1. Rooted Android, everything backed up (done: backup/54bebf40-20261127-181954, both GPT copies included).
+2. Rewrite the GPT (the kernel keeps the old table until reboot; the f2fs on userdata is now larger than its
+   partition, so Android must not boot before step 3):
+   su -c 'sgdisk -d 14 -n 14:2839276:19785471 -c 14:userdata -t 14:1b81e7e6-f50d-419b-a739-2aeef8da3335 \
+          -u 14:b0b9f713-0c6a-e754-5d67-b95921cddba1 -n 15:19785472:30271481 -c 15:ios -t 15:8300 /dev/block/sda'
+   su -c 'sgdisk -v /dev/block/sda; sgdisk -p /dev/block/sda'
+3. adb reboot fastboot (fastbootd), then `fastboot -w` formats the shrunk userdata (Android setup starts over).
+4. `fastboot flash ios <negroni root image>` writes the SHNGROOT image (OS + SystemOS windows + the two .vroot tables).
+5. Reboot to Android on slot A and check it boots; then the iPadOS RAM test (`vermeer-root-partition=ios`).
+Undo: write back sda-gpt-primary.bin / sda-gpt-backup.bin from the backup with dd and `fastboot -w`.
