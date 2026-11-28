@@ -172,6 +172,13 @@ sleep-disabled = 1
 # The framebuffer path is 8-bit until the panel driver lands; the panel is P3.
 artwork-display-gamut = "sRGB"
 
+[os_overrides."ipados-27.0.1-24A446"]
+# The profile's prelink regression policy is written for sheng's full driver set: it requires the original
+# IOHIDDevice::handleOpen branch (sheng's HID/keyboard drivers, not built here) and bounds the stub and
+# missing counts of that set. negroni builds only the display backend, so the policy cannot match; it is
+# suspended as on qusno1/UniXNU-vermeer, and the counts stay visible in kernel/kernel.macho.json.
+remove = ["kernel.prelink.regression_policy"]
+
 [package]
 unixnu = "../UniXNU"
 
