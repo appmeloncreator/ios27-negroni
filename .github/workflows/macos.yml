@@ -164,6 +164,12 @@ jobs:
           tar xzf device/xnu-precache.tar.gz -C /tmp/xnu-headers
           ls /tmp/xnu-headers/iokit/DriverKit | head -3
 
+      # build-software-aes-27.py qualifies SoftwareAES against the original kernelcache before prelink would fetch it;
+      # out/ipsw is removed again by "Remove Apple inputs".
+      - name: Fetch the original kernelcache
+        working-directory: UniXNU
+        run: ./unixnu ipsw fetch KernelCache -D ../device
+
       - name: Build the kernel
         id: kernel
         working-directory: UniXNU

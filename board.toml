@@ -30,7 +30,7 @@ lba_bytes = 4096
 [components]
 # Stage 0. ArmDTPlatform, ArmCpu and XnuPrelink also come from the arm64e arch
 # profile; they are repeated here because arrays replace inherited arrays.
-include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "AppleKeyStoreState", "ShengUfs", "RamBlock"]
+include = ["ArmDTPlatform", "ArmCpu", "XnuPrelink", "DarwinBoot", "GopFramebuffer", "AppleKeyStoreState", "SoftwareAES", "ShengUfs", "RamBlock"]
 
 [kernel]
 defconfig = "negroni_defconfig"
@@ -44,6 +44,11 @@ archives = [
   "build-fileset-release-reference.py --tree . --lto",
   "component:ShengUfs",
   "component:RamBlock",
+  # Software IOAESAccelerator for the original AppleImage4 / Image4 / AppleMobileApNonce on /defaults: their start
+  # waits without a timeout for IOAESAccelerator (boot 5 stalled with "IOKit busy 2: defaults(IOPlatformDevice,1,-)").
+  # SoftwareAES qualified against the 24A446 class ABI by uke's builder; SourceStorage.cpp starts it.
+  "component:SoftwareAES",
+  "build-software-aes-27.py",
   # Display: the owned GOP backend bound to the original IOMobileFramebufferLegacy (trimmed from UniXNU-sheng).
   "build-gop-legacy-display-27.py",
   "build-sheng-source-storage.py --policy-dir scripts/policies/ipados-27.0.1-24A446",

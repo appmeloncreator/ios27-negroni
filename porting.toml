@@ -37,6 +37,7 @@ procedure = [
     "Run .github/workflows/userdata.yml on a macOS runner to build the iOS 27 userdata image; download the chunks and flash it with fastboot flash userdata.",
 ]
 findings = [
+  "Boot 5 (cpus=1 + sheng bring-up): launchd ran into Ignition, IOKit busy dropped to 2 and stayed on defaults(IOPlatformDevice,1,-). AppleImage4, Image4 and AppleMobileApNonce match /defaults; the original AppleImage4 start waits without a timeout for IOAESAccelerator (evb10 and uke records). negroni now takes uke's 24A446 SoftwareAES integration: scripts/build-software-aes-27.py (Allenwdk/UniXNU-uke 55909f4, unchanged), component SoftwareAES, libSoftwareAES27.a force-loaded, and SourceStorage.cpp's start_image4_dependencies (KAT-checked SoftwareAES, defaults nub, AppleImage4 rematch). CI fetches the kernelcache before the kernel step because the builder qualifies against it.",
   "Boot 4 (defconfig fix) stalled the same way: cpu0..cpu7 IOPlatformDevice busy, so the remaining claimant is AppleARMPlatform's AppleARMCPU (IONameMatch cpu) bringing up the cores. kernel_args add cpus=1 and armcpu-diagnostics=1 (the houji record: with one core XNU runs from entry to userspace exec). The device series also takes UniXNU-sheng's zzzz-sheng-ipados27-bringup.patch as zzzz-negroni-ipados27-bringup.patch (minus two kern_exec.c GPU-addon wallpaper hunks; it carries the stack-shift change, so negroni-kernel-stack-shift.patch left the series) and vmwait-dyld-pager-source-release.patch; diag-sysctl-oid.patch (cupid debug) left the series because the bring-up patch edits the same sysctl code. The whole layered series plus both patches was applied to xnu-12377.121.6 locally without a failure.",
   "The payload artifact holds Apple-derived binaries (prelinked kernel with the kernelcache's kexts, IPSW trust caches): it is uploaded alone with retention-days 1 and deleted after it is downloaded for local packing; the four earlier cupid-bootimg artifacts were deleted on 2026-11-28. No Apple file is tracked in git.",
   "Third boot (2026-11-28, thread_tid fix): the iPadOS root mounted from the ios partition (APFS sealed volume, root hash authentication through the source-storage owner verdict) and launchd started, then startup stalled with no panic while LegacyDisplayProbe's busy report listed cpu0..cpu7 as IOPlatformDevice busy=1 unmatched. Cause (qusno1/UniXNU-vermeer, same profile): CONFIG_XNU_NATIVE_UFS=y publishes NativeUfs personalities against every IOPlatformDevice while the source-storage class registers late. The defconfig now follows sheng_ipados27_defconfig/vermeer: NATIVE_UFS unset, CONFIG_XNU_EXTRA_LD_ARCHIVES force-loads libShengSourceStorage.a.",
@@ -286,7 +287,7 @@ result = "System RAM runs measured; largest contiguous 0x840000000-0x97fffffff (
 [[area]]
 id = "storage"
 status = "device-verified"
-components = [
+components = ["SoftwareAES", 
     "ShengUfs",
     "RamBlock",
     "VirtioMmioBlock",

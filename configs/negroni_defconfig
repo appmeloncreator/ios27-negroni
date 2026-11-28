@@ -20,7 +20,7 @@ CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y
 # Not set for iPadOS 27 (as sheng_ipados27_defconfig and qusno1/UniXNU-vermeer): the flag publishes NativeUfs personalities
 # against every IOPlatformDevice, but the source-storage class registers late, so every platform node (cpu0..cpu7 on
 # negroni's third boot) stayed IOKit-busy and startup waited forever after launchd. The runtime archive is force-loaded:
-CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/sheng-source-storage/libShengSourceStorage.a"
+CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/sheng-source-storage/libShengSourceStorage.a -Wl,-force_load,{tree}/build/software-aes-27/libSoftwareAES27.a"
 CONFIG_XNU_SOURCE_STORAGE=y
 # The block tables live in the root image in userdata (the ios partition); only the 544-byte signed headers
 # (scripts/policies, the same verified set sheng and vermeer use for this image) go into the boot image.
