@@ -21,6 +21,8 @@ vendor_boot DTBs) reaches the UniXNU menu and boots the iPadOS 27 kernel. Fixes 
 the stock vendor ramdisk first (shim fell back to its probe); the NE2211 memory map ran past this 8 GB phone's RAM
 (ASSERT [ArmCpuDxe]); firmware's UFSDxe leaves the UFS stream on SMMU bank 2 (ShengUfs takeover).
 
+Boot 3 (2026-11-28): root mounted from `ios`, launchd started; stalled on IOKit-busy CPU nodes (NATIVE_UFS personalities), fixed in the defconfig.
+
 ## Needs the phone
 
 1. **iOS partition (dual boot, notes/DUALBOOT.md)**: shrink userdata, add `ios`, then set its LBAs. Old note: `board.toml [userdata] first_lba/last_lba` are 0. Read `/sys/class/block/sdaN/{start,size}`
