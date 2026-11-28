@@ -1,18 +1,41 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
-// negroni: LegacyDisplayProbe.cpp (from UniXNU-sheng) starts sheng's tablet drivers through these non-weak hooks.
-// None of those drivers exist for the OnePlus 10 Pro yet, so each hook starts nothing. Touch (Synaptics S3908),
-// buttons, backlight and battery replace their stub here when a negroni driver lands.
+// negroni: LegacyDisplayProbe.cpp and NativeLegacyDisplay.cpp (from UniXNU-sheng / GopFramebuffer) call sheng's
+// tablet drivers and the Adreno GPU through C-linkage hooks. None of those exist for the OnePlus 10 Pro yet, and a
+// static kernel link resolves even weak_import references, so each hook is defined here, weak, doing nothing.
+// A real negroni driver (touch: Synaptics S3908 on GENI I2C 0x990000) replaces its stub by defining the symbol.
 #include <stdint.h>
-void native_hid_input_probe(void) {}
-void native_touch_probe(void) {}
-void sheng_cpufreq_probe(void) {}
-void sheng_gpu_power_probe(void) {}
-void sheng_wifi_probe(void) {}
-void sheng_adsp_probe(void) {}
-void sheng_battery_probe(void) {}
-void sheng_audio_probe(void) {}
-void sheng_buttons_probe(void) {}
-void sheng_backlight_probe(void) {}
-extern "C" void sheng_dpu_probe(void) {}
+#define NEGRONI_STUB __attribute__((weak))
+extern "C" {
+NEGRONI_STUB void native_hid_input_probe(void) {}
+NEGRONI_STUB void native_touch_probe(void) {}
+NEGRONI_STUB void sheng_adsp_probe(void) {}
+NEGRONI_STUB void sheng_audio_probe(void) {}
+NEGRONI_STUB void sheng_backlight_probe(void) {}
+NEGRONI_STUB void sheng_battery_probe(void) {}
+NEGRONI_STUB void sheng_bluetooth_probe(void) {}
+NEGRONI_STUB void sheng_board_clock_probe(void) {}
+NEGRONI_STUB void sheng_buttons_probe(void) {}
+NEGRONI_STUB void sheng_cpufreq_probe(void) {}
+NEGRONI_STUB void sheng_dpu_probe(void) {}
+NEGRONI_STUB void sheng_ethernet_probe(void) {}
+NEGRONI_STUB void sheng_gpu_pool_probe(void) {}
+NEGRONI_STUB void sheng_gpu_power_probe(void) {}
+NEGRONI_STUB void sheng_keyboard_probe(void) {}
+NEGRONI_STUB void sheng_sleep_probe(void) {}
+NEGRONI_STUB void sheng_software_aes_probe(void) {}
+NEGRONI_STUB void sheng_thermal_level_probe(void) {}
+NEGRONI_STUB void sheng_thermal_probe(void) {}
+NEGRONI_STUB void sheng_usb_probe(void) {}
+NEGRONI_STUB void sheng_video_probe(void) {}
+NEGRONI_STUB void sheng_wifi_probe(void) {}
+// No GPU: no fences ever complete, and the GPU trace is off.
+NEGRONI_STUB bool native_adreno_fences(uint32_t *, uint32_t *) {return false;}
+NEGRONI_STUB bool native_adreno_fences_detail(uint32_t *, uint32_t *, uint32_t *) {return false;}
+NEGRONI_STUB int native_gpu_trace_enabled(void) {return 0;}
+NEGRONI_STUB void native_gpu_trace_record(uint32_t, uint32_t, const uint64_t *, uint32_t) {}
+// Rejection-report layout of the swap request: zeros mean "unknown" (NativeLegacyDisplay's own copy wins if linked).
+extern const unsigned native_legacy_request_layout[6];
+NEGRONI_STUB const unsigned native_legacy_request_layout[6] = {0, 0, 0, 0, 0, 0};
 // BootUiTraceProbe.c is not built: report that no matching thread was found.
-extern "C" int boot_kthread_report_nth(const char *, unsigned, char *, unsigned, char *, unsigned) {return 1;}
+NEGRONI_STUB int boot_kthread_report_nth(const char *, unsigned, char *, unsigned, char *, unsigned) {return 1;}
+}
