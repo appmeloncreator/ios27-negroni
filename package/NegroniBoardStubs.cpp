@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 // negroni: LegacyDisplayProbe.cpp and NativeLegacyDisplay.cpp (from UniXNU-sheng / GopFramebuffer) call sheng's
 // tablet drivers and the Adreno GPU through C-linkage hooks. None of those exist for the OnePlus 10 Pro yet, and a
-// static kernel link resolves even weak_import references, so each hook is defined here, weak, doing nothing.
+// static kernel link resolves even weak_import references, so each hook is defined here, doing nothing.
+// The definitions are strong: weak ones that are also weak-imported stay in the kernel as <weak-def-coalesce>
+// chained-fixup imports, which XnuPrelink refuses ("Chained fixup imports are not supported").
 // A real negroni driver (touch: Synaptics S3908 on GENI I2C 0x990000) replaces its stub by defining the symbol.
 #include <stdint.h>
-#define NEGRONI_STUB __attribute__((weak))
+#define NEGRONI_STUB
 extern "C" {
 NEGRONI_STUB void native_hid_input_probe(void) {}
 NEGRONI_STUB void native_touch_probe(void) {}
@@ -33,7 +35,7 @@ NEGRONI_STUB bool native_adreno_fences(uint32_t *, uint32_t *) {return false;}
 NEGRONI_STUB bool native_adreno_fences_detail(uint32_t *, uint32_t *, uint32_t *) {return false;}
 NEGRONI_STUB int native_gpu_trace_enabled(void) {return 0;}
 NEGRONI_STUB void native_gpu_trace_record(uint32_t, uint32_t, const uint64_t *, uint32_t) {}
-// Rejection-report layout of the swap request: zeros mean "unknown" (NativeLegacyDisplay's own copy wins if linked).
+// Rejection-report layout of the swap request: zeros mean "unknown".
 extern const unsigned native_legacy_request_layout[6];
 NEGRONI_STUB const unsigned native_legacy_request_layout[6] = {0, 0, 0, 0, 0, 0};
 // BootUiTraceProbe.c is not built: report that no matching thread was found.
