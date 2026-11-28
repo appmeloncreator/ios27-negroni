@@ -1,0 +1,15 @@
+diff --git a/Platforms/OnePlus/negroniPkg/Library/MemoryMapLib/MemoryMapLib.c b/Platforms/OnePlus/negroniPkg/Library/MemoryMapLib/MemoryMapLib.c
+index 448d0f2..07fe52d 100644
+--- a/Platforms/OnePlus/negroniPkg/Library/MemoryMapLib/MemoryMapLib.c
++++ b/Platforms/OnePlus/negroniPkg/Library/MemoryMapLib/MemoryMapLib.c
+@@ -36,7 +36,9 @@ gMemoryDescriptor[] = {
+ 
+   // NE2211 System RAM 0x840000000-0xA7FFFFFFF: XNU window (iOSPlus10 0401) + UEFI below 0xA20000000; GPU region above it
+   // (iOSPlus10 config [ram]) is not in this map
+-  {"Kernel RAM",        0x841000000,0x1DF000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
++  // NE2215 (8 GB, measured 2026-11-28 from /proc/iomem): System RAM 0x840000000-0x97FFFFFFF, Android-reserved tail from
++  // 0x96EC80000; the window stops below it (NE2211 12 GB ran to 0xA7FFFFFFF, past the end of this RAM).
++  {"Kernel RAM",        0x841000000,0x12DC00000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+   {"HYP Reserved",      0x830000000,0x10000000, AddMem, SYS_MEM, SYS_MEM_CAP, Reserv, WRITE_BACK_XN},
+ 
+   {"IMEM Base",         0x14680000, 0x0002A000, NoHob,  MMAP_IO, INITIALIZED, Conv,   NS_DEVICE},
