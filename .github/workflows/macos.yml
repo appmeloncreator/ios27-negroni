@@ -135,14 +135,21 @@ jobs:
         working-directory: UniXNU
         run: |
           shopt -s nullglob
-          fixtures=(../device/patches/xnuprelink/fileset-cupid-*.json)
+          # Only fixtures reviewed for this profile's kernelcache: the cupid one is the iPhone17,2 cache.
+          want=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps(d))' "$RUNNER_TEMP/status.json" | grep -oE '"kernelcache_sha256": *"[0-9a-f]{64}"' | head -1 | grep -oE '[0-9a-f]{64}' || true)
+          fixtures=()
+          for f in ../device/patches/xnuprelink/fileset-*.json; do
+            [ -f "$f" ] || continue
+            got=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["inputs"]["kernelcache_sha256"])' "$f")
+            if [ -n "$want" ] && [ "$got" = "$want" ]; then fixtures+=("$f"); else echo "skip $f (kernelcache $got, profile ${want:-unknown})"; fi
+          done
           if [ ${#fixtures[@]} -eq 0 ]; then
             echo "no reviewed symbol fixture; the source/kernel shapes must pair every target"
             exit 0
           fi
           test -d kits/XnuPrelink/fixtures
           install -m 0644 "${fixtures[@]}" kits/XnuPrelink/fixtures/
-          python3 -c 'import glob,json; [print("reviewed functions:", len(d["functions"]), "kernelcache:", d["inputs"]["kernelcache_sha256"]) for p in glob.glob("kits/XnuPrelink/fixtures/fileset-cupid-*.json") for d in [json.load(open(p))]]'
+          python3 -c 'import glob,json; [print("reviewed functions:", len(d["functions"]), "kernelcache:", d["inputs"]["kernelcache_sha256"]) for p in glob.glob("kits/XnuPrelink/fixtures/fileset-*.json") for d in [json.load(open(p))]]'
 
       - name: Build the cupid device tree
         id: dtb
@@ -249,9 +256,14 @@ jobs:
           sys.path.insert(0, 'scripts')
           from unixnu.ipsw import im4p_payload
 
+          import json
           base = Path('out/ipsw/24A446')
-          static = im4p_payload((base / '043-69909-664.dmg.aea.trustcache').read_bytes())
-          system = im4p_payload((base / '043-68526-711.dmg.aea.trustcache').read_bytes())
+          # Find each trust cache by the component its extraction record names (file names differ per product).
+          by_component = {}
+          for record in base.glob('*.trustcache.json'):
+              by_component[json.loads(record.read_text())['component']] = record.with_suffix('')
+          static = im4p_payload(by_component['StaticTrustCache'].read_bytes())
+          system = im4p_payload(by_component['Cryptex1,SystemTrustCache'].read_bytes())
           bundle = struct.pack('<3I', 2, 12, 12 + len(static)) + static + system
           out = Path('build/cupid-trust.bundle')
           out.parent.mkdir(parents=True, exist_ok=True)
