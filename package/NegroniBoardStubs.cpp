@@ -38,6 +38,9 @@ NEGRONI_STUB void native_gpu_trace_record(uint32_t, uint32_t, const uint64_t *, 
 // Rejection-report layout of the swap request: zeros mean "unknown".
 extern const unsigned native_legacy_request_layout[6];
 NEGRONI_STUB const unsigned native_legacy_request_layout[6] = {0, 0, 0, 0, 0, 0};
+// zzzz-negroni-ipados27-bringup.patch marks bsd_init's stages with sheng's BootLog.c checkpoints; that file is not built here.
+// (boot_log_round and sheng_boot_watchdog_policy, its other two weak imports, already come from the storage runtime's BootLog defaults.)
+NEGRONI_STUB void boot_log_checkpoint(const char *) {}
 // BootUiTraceProbe.c is not built: report that no matching thread was found.
 NEGRONI_STUB int boot_kthread_report_nth(const char *, unsigned, char *, unsigned, char *, unsigned) {return 1;}
 }
