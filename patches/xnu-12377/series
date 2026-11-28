@@ -4,3 +4,7 @@ source-storage-runtime.patch
 # profile's XnuPrelink fixture binds AMFI to, and keeps the XNU text console on the framebuffer (kernel log on screen).
 negroni-kernel-stack-shift.patch
 negroni-framebuffer-console.patch
+# Also from vermeer, fixes its boots 4 and 2 hit on this image: the jetsam wake read a NULL jetsam_threads during
+# memorystatus_init (data abort far 0x8), and the root retry loop now panics after eight failures instead of hanging.
+negroni-jetsam-thread-wake-guard.patch
+negroni-mountroot-diagnostic.patch

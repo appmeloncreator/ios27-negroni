@@ -150,6 +150,9 @@ dram_size = "0x80000000"
 # fork's name so the change stays identical to upstream.
 panic_screen = true
 kernel_args = ["-v", "serial=3", "debug=0x14e", "kt_fixed_zones=120", "-no_slto_panic", "use_contiguous_hint=0", "native-source-storage=1", "native-ufs-root=1", "vermeer-root-partition=ios", "amfi_get_out_of_my_way=1"]
+# The VROOTB01 policy bundle build-sheng-source-storage.py writes; makes DarwinBoot fill /chosen/memory-map/RootPolicies
+# (without it the source-storage runtime panics instead of starting), as on vermeer.
+root_policies = "{tree}/build/sheng-source-storage/root-policies.bin"
 
 [payload.adt]
 # The ADT chip-id is the profile's product chip (J820AP 0x8142), as on vermeer; the
@@ -167,6 +170,15 @@ unique_chip_id = "required"
 # /sys/hypervisor/type = gunyah (api 1, variant 81); there is no Apple PMGR.
 vmm-present = 1
 sleep-disabled = 1
+
+[adt.chosen.u32]
+# As on vermeer (same profile): CTRR is not programmed by this boot chain.
+kernel-ctrr-to-be-enabled = 0
+
+[adt.chosen.bytes]
+# Development-only bring-up identity from qusno1/UniXNU-vermeer: launchd's mount phase exits 66 without a
+# boot-manifest-hash. It is not an owner signature.
+boot-manifest-hash = "811d0a8bc9773098800a583abdf20cdfb481c8ffe0ef6474b5a71807b58022fea06a54f7c9a1e82d7b6dc7fd1fc4106f"
 
 [adt.product.string]
 # The framebuffer path is 8-bit until the panel driver lands; the panel is P3.
