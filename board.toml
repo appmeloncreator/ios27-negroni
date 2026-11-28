@@ -144,7 +144,7 @@ volume = "CUPIDESP"
 size_mib = 176
 loader = "firmware"
 title = "iPadOS 27"
-dram_size = "0x80000000"
+dram_size = "0x6a000000"  # = dts/negroni.dts memory@80000000 (first DRAM bank, iOSPlus10 measurement); devicetree.py requires equality
 # vermeer-root-partition=ios: ShengUfs (qusno1 fork bf21739, applied here) reads the root image from the GPT
 # partition named "ios" (dual boot, notes/DUALBOOT.md) instead of Android's userdata. The argument keeps the
 # fork's name so the change stays identical to upstream.
