@@ -1,2 +1,6 @@
 negroni-platform-sleep-hook.patch
 source-storage-runtime.patch
+# From qusno1/UniXNU-vermeer (same ipados-27.0.1-24A446 profile): publishes _unixnu_kernel_stack_shift, which the
+# profile's XnuPrelink fixture binds AMFI to, and keeps the XNU text console on the framebuffer (kernel log on screen).
+negroni-kernel-stack-shift.patch
+negroni-framebuffer-console.patch
