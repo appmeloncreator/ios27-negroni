@@ -296,12 +296,14 @@ jobs:
         if: always() && steps.bootimg.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
+          # The payload carries the prelinked kernel (Apple's original kexts from the kernelcache) and the IPSW trust
+          # caches: Apple-derived binaries. Kept one day, only so the negroni boot image can be packed on the Mac, and
+          # deleted from GitHub right after download. The cupid-firmware boot.img is not uploaded.
           name: cupid-bootimg
           path: |
-            UniXNU/out/negroni/*/*/boot/boot.img
             UniXNU/out/negroni/*/*/payload/payload.img
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
       - name: Collect text logs
         if: always() && steps.status.outcome == 'success'
