@@ -1,0 +1,18 @@
+{
+ "inputs": {
+  "kernelcache_sha256": "38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a",
+  "entry": "com.apple.kernel"
+ },
+ "source": "negroni device fixture: reviewed by hand on 2026-11-28 against the 24A446 iPad17,3 kernelcache and the negroni native kernel (CI run 46148559438).",
+ "functions": [
+  {
+   "original": "0xfffffe000ad94128",
+   "original_size": 16,
+   "original_sha256": "486f0d0485670e933a6986389c215972ab15ae46a265bfa627f24f6f43ee3ab1",
+   "native_symbol": "_thread_tid",
+   "evidence": "bti; cbz x0; ldr x0,[x0,#0x4f0]; ret: a NULL-checked 64-bit thread field read, directly before thread_set_tag (ldseth on the u16 at +0x538) and thread_get_tag (ldrh +0x538), the thread.c order of thread_tid/thread_c_switch/thread_set_tag. Native _thread_tid reads 64-bit +0x5e8 with thread_tag at +0x630: the same -0x48 distance; thread_c_switch is a 32-bit read. Callers: sandbox, apfs, IOAVFamily, IOHDCPFamily, AppleM2ScalerCSCDriver (negroni boot 2026-11-28 panicked in sandbox at this call)."
+  }
+ ],
+ "data": [],
+ "sites": []
+}
