@@ -167,7 +167,9 @@ jobs:
       - name: Build the kernel
         id: kernel
         working-directory: UniXNU
-        run: ./unixnu build kernel -D ../device
+        run: |
+          echo "::notice title=Expected link error::The first XNU link (build_all_bootstrap) always fails with undefined _corecrypto_kext_start, _native_source_storage_start, _native_verified_block_root_authorized and _native_legacy_display_* - UniXNU builds those archives next and links again. archive-07 (LTO release reference) then prints nothing for about 10 minutes. Only an error after archive-12 or a failed step is real."
+          ./unixnu build kernel -D ../device
 
       - name: Prelink mapping summary
         if: always()
