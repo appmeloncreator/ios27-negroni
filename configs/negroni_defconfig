@@ -18,6 +18,9 @@ CONFIG_XNU_NATIVE_LEGACY_DISPLAY=y
 # CONFIG_XNU_EXTRA_LD_ARCHIVES or the same objects link twice.
 CONFIG_XNU_NATIVE_UFS=y
 CONFIG_XNU_SOURCE_STORAGE=y
+# The block tables live in the root image in userdata (the ios partition); only the 544-byte signed headers
+# (scripts/policies, the same verified set sheng and vermeer use for this image) go into the boot image.
+CONFIG_XNU_SOURCE_STORAGE_TABLES="userdata"
 # The original APFS kext's FSIOC_KERNEL_ROOTAUTH fails on the unsealed source
 # root; the sheng owner-root trust path accepts the source-storage root when
 # native_verified_block_root_authorized() agrees. In the unverified bring-up

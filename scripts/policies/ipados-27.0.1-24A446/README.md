@@ -1,12 +1,10 @@
-Bring-up dummy root policies for negroni (iPad17,3 / J820AP, iPadOS 27.0.1 24A446; formerly cupid's iPhone17,2 set).
+Root policies for negroni (iPad17,3 / J820AP, iPadOS 27.0.1 24A446).
 
-The build-sheng-source-storage.py policy lookup is keyed by the OS build id
-(`scripts/policies/*24A446`), and the assembled tree already contains UniXNU's
-own `ipados-27.0.1-24A446` directory (prelink data), so this device directory
-uses the same name to replace that directory's policy inputs instead of
-adding a second `*24A446` match, which the builder refuses.
+These are the verified policy headers qusno1/UniXNU-vermeer ships for the same restore image (its record: the same
+files sheng uses): OS and SystemOS manifest.header.bin (544 bytes), trusted-key.bin (395 bytes) and
+verification.json. The OS image digest 8a12cdad... / volume 2F8E6EED-68D5-4261-B8A3-12571BAA2DD4 and SystemOS
+d5b4873d... / F914C62A-AD00-47C6-8281-5746291C339A match the UniXNU ipados-27.0.1-24A446 profile [root].
 
-The 544-byte manifests carry the iPadOS 27.0.1 OS/SystemOS image digests (from the UniXNU ipados-27.0.1-24A446 profile [root]), at offset 56, and a
-placeholder 395-byte anchor. They exist only to pass the builder's digest,
-volume-UUID and key checks. The cupid kernel forces NATIVE_VERIFIED_BLOCK=0
-and SourceRootPolicies returns true, so these signatures are never read.
+With CONFIG_XNU_SOURCE_STORAGE_TABLES="userdata" only these headers go into the boot image; the block tables are
+rebuilt deterministically from the profile's disk images when the root image for the `ios` partition is made.
+unixnu.root_policies.validate() accepts both (checked 2026-11-27).
