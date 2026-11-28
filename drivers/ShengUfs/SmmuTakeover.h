@@ -4,6 +4,9 @@ struct UfsSmmuPlan {
   unsigned slot = 0xffffffffU, bank = 0, pages = 0;
   uint32_t smr = 0, s2cr = 0;
   bool reuse = false;
+  // negroni: the stock Qualcomm UFSDxe leaves our own stream (exactly, mask 0) mapped through another context bank.
+  // That slot is taken over: our bank is set up as before, then the slot's S2CR is pointed at it.
+  bool retarget = false;
   const char *error = nullptr;
 };
 // ARM IHI 0062D.c sections 1.6 and 3.7: VA64=0 still rejects inputs above
@@ -47,7 +50,7 @@ static UfsSmmuPlan planUfsSmmuBank(uint16_t stream, uint64_t dma, uint64_t bytes
   for (unsigned i = 0; i < count; ++i) {
     uint32_t smr = read(0x800 + 4 * i);
     if (!(smr & 0x80000000U)) {
-      if (!p.reuse) p.slot = i;
+      if (!p.reuse && !p.retarget) p.slot = i;
       continue;
     }
     uint32_t s2cr = read(0xc00 + 4 * i);
@@ -56,9 +59,14 @@ static UfsSmmuPlan planUfsSmmuBank(uint16_t stream, uint64_t dma, uint64_t bytes
     bool ourBank = ((s2cr >> 16) & 3) == 0 && (s2cr & 255) == p.bank;
     if (match) {
       ++matches;
-      if (matches > 1 || mask || !ourBank) {
+      if (matches > 1 || mask) {
         p.slot = i; p.smr = smr; p.s2cr = s2cr;
         p.error = "conflicting UFS stream mapping"; return p;
+      }
+      if (!ourBank) {
+        // Exactly our stream, alone, on another bank (firmware's UFS driver): take the slot over.
+        p.retarget = true; p.reuse = false; p.slot = i; p.smr = smr; p.s2cr = s2cr;
+        continue;
       }
       p.reuse = true; p.slot = i;
     } else if (ourBank) {
@@ -115,7 +123,11 @@ static const char *configureUfsSmmu(const UfsSmmuPlan &p, uint16_t stream, Read 
   if (!p.reuse) write(0x1000 + 4 * p.bank, 0x10000);
   if (read(0x1800 + 4 * p.bank) != 1 || read(0x1000 + 4 * p.bank) != 0x10000 || read(cb) != 0)
     return "SMMU VA64 bypass readback";
-  if (!p.reuse) {
+  if (p.retarget) {
+    // The slot already matches our stream: repoint it at our (bypass, VA64) bank; the SMR stays as firmware left it.
+    write(0xc00 + 4 * p.slot, p.bank);
+    if (read(0xc00 + 4 * p.slot) != p.bank) return "SMMU stream retarget readback";
+  } else if (!p.reuse) {
     write(0xc00 + 4 * p.slot, p.bank);
     if (read(0xc00 + 4 * p.slot) != p.bank) return "SMMU stream context readback";
     write(0x800 + 4 * p.slot, 0x80000000U | stream);

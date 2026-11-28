@@ -14,6 +14,13 @@
 - ShengUfs finds the root image by GPT partition name (qusno1 fork bf21739); `vermeer-root-partition=ios` points it at
   the dual-boot `ios` partition, so Android's userdata is never read as the iOS root.
 
+## First boot (2026-11-28, RAM boot)
+
+`fastboot boot` of a header-v2 image (slop negroni shim + Mu negroniPkg FD padded to 1 MiB + UniXNU payload, stock
+vendor_boot DTBs) reaches the UniXNU menu and boots the iPadOS 27 kernel. Fixes on the way: header v4 makes ABL put
+the stock vendor ramdisk first (shim fell back to its probe); the NE2211 memory map ran past this 8 GB phone's RAM
+(ASSERT [ArmCpuDxe]); firmware's UFSDxe leaves the UFS stream on SMMU bank 2 (ShengUfs takeover).
+
 ## Needs the phone
 
 1. **iOS partition (dual boot, notes/DUALBOOT.md)**: shrink userdata, add `ios`, then set its LBAs. Old note: `board.toml [userdata] first_lba/last_lba` are 0. Read `/sys/class/block/sdaN/{start,size}`
