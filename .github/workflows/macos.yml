@@ -149,7 +149,7 @@ jobs:
           fi
           test -d kits/XnuPrelink/fixtures
           install -m 0644 "${fixtures[@]}" kits/XnuPrelink/fixtures/
-          python3 -c 'import glob,json; [print("reviewed functions:", len(d["functions"]), "kernelcache:", d["inputs"]["kernelcache_sha256"]) for p in glob.glob("kits/XnuPrelink/fixtures/fileset-*.json") for d in [json.load(open(p))]]'
+          for f in "${fixtures[@]}"; do python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(sys.argv[1], "reviewed functions:", len(d.get("functions", [])), "kernelcache:", d["inputs"]["kernelcache_sha256"])' "$f"; done
 
       - name: Build the cupid device tree
         id: dtb
