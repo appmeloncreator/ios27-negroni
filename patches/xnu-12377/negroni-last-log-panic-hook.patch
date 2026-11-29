@@ -7,14 +7,14 @@ index 4a8eecc..5515338 100644
  }
  
 +/* negroni: hand the log to Android and reset (package/SourceStorage.cpp NegroniLastLog). */
-+extern void negroni_last_log_panic(void) __attribute__((weak_import));
++extern void native_negroni_last_log_panic(void) __attribute__((weak_import));
 +
  /* We rely on this symbol being visible in the debugger for triage automation */
  void __attribute__((noinline, optnone))
  panic_spin_forever(void)
  {
-+	if (&negroni_last_log_panic) {
-+		negroni_last_log_panic();
++	if (&native_negroni_last_log_panic) {
++		native_negroni_last_log_panic();
 +	}
  	for (;;) {
  #if defined(__arm__) || defined(__arm64__)
@@ -23,8 +23,8 @@ index 4a8eecc..5515338 100644
  static void
  kdp_machine_reboot_type(unsigned int type, uint64_t debugger_flags)
  {
-+	if (&negroni_last_log_panic) {
-+		negroni_last_log_panic();
++	if (&native_negroni_last_log_panic) {
++		native_negroni_last_log_panic();
 +	}
  	if ((type == kPEPanicRestartCPU) && (debugger_flags & DEBUGGER_OPTION_SKIP_PANICEND_CALLOUTS)) {
  		PEHaltRestart(kPEPanicRestartCPUNoCallouts);

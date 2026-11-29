@@ -460,7 +460,7 @@ void nllStart(void)
 } // namespace
 
 // Called by the panic path (patches/xnu-12377/negroni-last-log-panic-hook.patch) before it spins or restarts.
-extern "C" void negroni_last_log_panic(void)
+extern "C" void native_negroni_last_log_panic(void)
 {
     if (__atomic_exchange_n(&nllPanicking, 1u, __ATOMIC_SEQ_CST)) return;
     nllCopy(true);
