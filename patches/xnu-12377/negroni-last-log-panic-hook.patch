@@ -1,0 +1,31 @@
+diff --git a/osfmk/kern/debug.c b/osfmk/kern/debug.c
+index 4a8eecc..5515338 100644
+--- a/osfmk/kern/debug.c
++++ b/osfmk/kern/debug.c
+@@ -1366,10 +1366,16 @@ panic_trap_to_debugger(const char *panic_format_str, va_list *panic_args, unsign
+ 	__builtin_unreachable();
+ }
+ 
++/* negroni: hand the log to Android and reset (package/SourceStorage.cpp NegroniLastLog). */
++extern void negroni_last_log_panic(void) __attribute__((weak_import));
++
+ /* We rely on this symbol being visible in the debugger for triage automation */
+ void __attribute__((noinline, optnone))
+ panic_spin_forever(void)
+ {
++	if (&negroni_last_log_panic) {
++		negroni_last_log_panic();
++	}
+ 	for (;;) {
+ #if defined(__arm__) || defined(__arm64__)
+ 		/* On arm32, which doesn't have a WFE timeout, this may not return.  But that should be OK on this path. */
+@@ -1390,6 +1396,9 @@ panic_stackshot_release_lock(void)
+ static void
+ kdp_machine_reboot_type(unsigned int type, uint64_t debugger_flags)
+ {
++	if (&negroni_last_log_panic) {
++		negroni_last_log_panic();
++	}
+ 	if ((type == kPEPanicRestartCPU) && (debugger_flags & DEBUGGER_OPTION_SKIP_PANICEND_CALLOUTS)) {
+ 		PEHaltRestart(kPEPanicRestartCPUNoCallouts);
+ 	} else {

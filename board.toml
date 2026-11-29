@@ -155,7 +155,9 @@ dram_size = "0x6a000000"  # = dts/negroni.dts memory@80000000 (first DRAM bank, 
 # fork's name so the change stays identical to upstream.
 # cpus=1 / armcpu-diagnostics=1: as houji (iOS 27 on SM8650), only cpu0 is started; boot 3 stalled with cpu0..cpu7 IOKit-busy.
 panic_screen = true
-kernel_args = ["-v", "serial=3", "debug=0x14e", "kt_fixed_zones=120", "-no_slto_panic", "use_contiguous_hint=0", "native-source-storage=1", "native-ufs-root=1", "vermeer-root-partition=ios", "amfi_get_out_of_my_way=1", "cpus=1", "armcpu-diagnostics=1"]
+# negroni-autoreset=240: NegroniLastLog resets 4 min after start, so a hang returns to Android with its log
+# (scripts/negroni-test.sh). Drop it once userspace is up.
+kernel_args = ["-v", "serial=3", "debug=0x14e", "kt_fixed_zones=120", "-no_slto_panic", "use_contiguous_hint=0", "native-source-storage=1", "native-ufs-root=1", "vermeer-root-partition=ios", "amfi_get_out_of_my_way=1", "cpus=1", "armcpu-diagnostics=1", "negroni-autoreset=240"]
 # The VROOTB01 policy bundle build-sheng-source-storage.py writes; makes DarwinBoot fill /chosen/memory-map/RootPolicies
 # (without it the source-storage runtime panics instead of starting), as on vermeer.
 root_policies = "{tree}/build/sheng-source-storage/root-policies.bin"

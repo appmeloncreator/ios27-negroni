@@ -11,3 +11,5 @@ negroni-mountroot-diagnostic.patch
 # shared-region pager, pmap, SMP SIGP recovery, ...) and the dyld pager deadlock fix that must follow it.
 zzzz-negroni-ipados27-bringup.patch
 vmwait-dyld-pager-source-release.patch
+# NegroniLastLog (package/SourceStorage.cpp): the panic path hands the log to Android ramoops and resets.
+negroni-last-log-panic-hook.patch

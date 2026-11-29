@@ -349,8 +349,131 @@ static void start_image4_dependencies(IOService *provider)
            defaultsPresent ? "present" : "published");
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------------
+// NegroniLastLog: hand the kernel log to Android after a reset, so a test needs no photo of the screen.
+// Android's ramoops (stock DT /reserved-memory/ramoops_region: 0x240000 bytes, console-size 0x40000, no dmesg records,
+// ecc 0) is placed at 0x97c5c0000 by its kernel ("ramoops: using 0x240000@0x97c5c0000, ecc: 0"); the console zone is
+// the first 0x40000 bytes. That range lies above the RAM XNU manages (it ends at 0x96ec00000), so it is mapped as I/O.
+// The zone is kept as a Linux persistent_ram_buffer (sig "DBGC", start, size, data). After the reset Android's pstore
+// exposes it as console-ramoops-0 and BootReceiver copies it into DropBox (SYSTEM_LAST_KMSG), readable over adb
+// without root: scripts/negroni-lastlog.sh. Boot arguments: negroni-lastlog=0 turns it off; negroni-ramoops=<pa>;
+// negroni-autoreset=<s> resets after s seconds (a hang comes back to Android); negroni-panic-reset=0 keeps a panic on
+// screen instead of resetting 5 s after it. The reset is PSCI SYSTEM_RESET over SMC (the stock DT's psci method),
+// which keeps DRAM, as Android's own pstore relies on.
+// ---------------------------------------------------------------------------------------------------------------------
+#include <sys/msgbuf.h>
+#include <kern/clock.h>
+extern "C" struct msgbuf *msgbufp;
+extern "C" vm_offset_t ml_io_map_wcomb(vm_offset_t, vm_size_t);
+extern "C" char *debug_buf_base;
+extern "C" char *debug_buf_ptr;
+namespace {
+constexpr uint32_t kNllZone = 0x40000, kNllCap = kNllZone - 12, kNllPanicRoom = 0x6000;
+struct NllRing { volatile uint32_t sig; volatile uint32_t start; volatile uint32_t size; char data[kNllCap]; };
+static_assert(sizeof(NllRing) == kNllZone, "ramoops console zone layout");
+NllRing *volatile nllRing;
+volatile int nllLastX = -1;
+volatile uint32_t nllPanicking;
+uint32_t nllAutoreset, nllPanicReset = 1;
+
+void nllReset(void)
+{
+    __builtin_arm_dsb(0xf);
+    register uint64_t x0 __asm__("x0") = 0x84000009u;   // PSCI SYSTEM_RESET
+    __asm__ volatile("smc #0" : "+r"(x0) :: "memory", "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9", "x10", "x11",
+                     "x12", "x13", "x14", "x15", "x16", "x17");
+}
+
+// Copies the newest message-buffer bytes (and, at panic, the panic log after them) into the ring. No allocation, no
+// lock: it also runs on the panic path with the other CPUs stopped.
+void nllCopy(bool panicking)
+{
+    NllRing *ring = nllRing;
+    if (!ring) return;
+    char *dst = ring->data;
+    uint32_t n = 0, room = panicking ? kNllCap - kNllPanicRoom : kNllCap;
+    struct msgbuf *m = msgbufp;
+    if (m && m->msg_magic == MSG_MAGIC && m->msg_bufc && m->msg_size > 0) {
+        const int size = m->msg_size, x = m->msg_bufx;
+        if (!panicking && x == nllLastX) return;
+        nllLastX = x;
+        int first = 0, used = 0;
+        for (int i = 0; i < size; i++) if (m->msg_bufc[(x + i) % size]) { if (!used++) first = i; }
+        int skip = used > (int)room ? used - (int)room : 0;
+        for (int i = first; i < size && n < room; i++) {
+            const char c = m->msg_bufc[(x + i) % size];
+            if (!c) continue;
+            if (skip) { skip--; continue; }
+            dst[n++] = c;
+        }
+    }
+    if (panicking && debug_buf_base && debug_buf_ptr > debug_buf_base) {
+        static const char mark[] = "\n==== NegroniLastLog: panic log ====\n";
+        for (const char *c = mark; *c && n < kNllCap; c++) dst[n++] = *c;
+        for (const char *c = debug_buf_base; c < debug_buf_ptr && n < kNllCap; c++) if (*c) dst[n++] = *c;
+    }
+    ring->size = n;
+    ring->start = n == kNllCap ? 0 : n;
+    __builtin_arm_dsb(0xf);
+}
+
+void nllWriter(void *, wait_result_t)
+{
+    uint64_t begin = mach_absolute_time(), limit = 0;
+    if (nllAutoreset) nanoseconds_to_absolutetime((uint64_t)nllAutoreset * NSEC_PER_SEC, &limit);
+    for (;;) {
+        nllCopy(false);
+        if (limit && mach_absolute_time() - begin >= limit) {
+            printf("NegroniLastLog: autoreset after %u s, resetting to the bootloader's default slot\n", nllAutoreset);
+            IOSleep(100);
+            nllLastX = -1;
+            nllCopy(false);
+            nllReset();
+        }
+        IOSleep(250);
+    }
+}
+
+void nllStart(void)
+{
+    static bool started;
+    unsigned on = 1;
+    uint64_t pa = 0x97c5c0000ULL;
+    PE_parse_boot_argn("negroni-lastlog", &on, sizeof(on));
+    if (started || !on) return;
+    started = true;
+    PE_parse_boot_argn("negroni-ramoops", &pa, sizeof(pa));
+    PE_parse_boot_argn("negroni-autoreset", &nllAutoreset, sizeof(nllAutoreset));
+    PE_parse_boot_argn("negroni-panic-reset", &nllPanicReset, sizeof(nllPanicReset));
+    NllRing *ring = (NllRing *)ml_io_map_wcomb((vm_offset_t)pa, kNllZone);
+    if (!ring) { printf("NegroniLastLog: cannot map 0x%llx\n", pa); return; }
+    ring->sig = 0x43474244u;   // PERSISTENT_RAM_SIG ^ 0, the console zone's signature
+    ring->start = 0;
+    ring->size = 0;
+    nllRing = ring;
+    printf("NegroniLastLog: console ring at 0x%llx (%u bytes), autoreset %u s, panic reset %u\n", pa, kNllCap,
+           nllAutoreset, nllPanicReset);
+    thread_t thread = nullptr;
+    if (kernel_thread_start(nllWriter, nullptr, &thread) == KERN_SUCCESS) thread_deallocate(thread);
+}
+} // namespace
+
+// Called by the panic path (patches/xnu-12377/negroni-last-log-panic-hook.patch) before it spins or restarts.
+extern "C" void negroni_last_log_panic(void)
+{
+    if (__atomic_exchange_n(&nllPanicking, 1u, __ATOMIC_SEQ_CST)) return;
+    nllCopy(true);
+    if (!nllRing || !nllPanicReset) return;
+    uint64_t wait = 0, begin = mach_absolute_time();
+    nanoseconds_to_absolutetime(5ULL * NSEC_PER_SEC, &wait);   // leave the panic on screen for a moment
+    while (mach_absolute_time() - begin < wait) {}
+    nllReset();
+}
+
 extern "C" void native_source_storage_start(void)
 {
+    nllStart();
     unsigned enabled = 0;
     if (!PE_parse_boot_argn("native-source-storage", &enabled, sizeof(enabled)) || enabled != 1 || attempted)
         return;
