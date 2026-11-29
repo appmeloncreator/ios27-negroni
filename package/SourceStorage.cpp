@@ -357,7 +357,7 @@ static void start_image4_dependencies(IOService *provider)
 // the first 0x40000 bytes. That range lies above the RAM XNU manages (it ends at 0x96ec00000), so it is mapped as I/O.
 // The zone is kept as a Linux persistent_ram_buffer (sig "DBGC", start, size, data). After the reset Android's pstore
 // exposes it as console-ramoops-0 and BootReceiver copies it into DropBox (SYSTEM_LAST_KMSG), readable over adb
-// without root: scripts/negroni-lastlog.sh. Boot arguments: negroni-lastlog=0 turns it off; negroni-ramoops=<pa>;
+// without root: scripts/negroni-lastlog.sh. Boot arguments: negroni-lastlog=1 turns it on (off by default); negroni-ramoops=<pa>;
 // negroni-autoreset=<s> resets after s seconds (a hang comes back to Android); negroni-panic-reset=0 keeps a panic on
 // screen instead of resetting 5 s after it. The reset is PSCI SYSTEM_RESET over SMC (the stock DT's psci method),
 // which keeps DRAM, as Android's own pstore relies on.
@@ -438,7 +438,9 @@ void nllWriter(void *, wait_result_t)
 void nllStart(void)
 {
     static bool started;
-    unsigned on = 1;
+    // Off by default: both boots with it on (2026-11-29) powered the phone off (startupmode=usb_charger), unlike the
+    // same image without it; the hypervisor most likely refuses this range to iPadOS. negroni-lastlog=1 turns it on.
+    unsigned on = 0;
     uint64_t pa = 0x97c5c0000ULL;
     PE_parse_boot_argn("negroni-lastlog", &on, sizeof(on));
     if (started || !on) return;
