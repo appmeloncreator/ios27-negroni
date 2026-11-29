@@ -369,7 +369,7 @@ volatile uint32_t native_negroni_usblog_state;
 
 static void usbLogStart(void)
 {
-    unsigned on = 1, doPhy = 1;
+    unsigned on = 0, doPhy = 1;   // off by default: bring-up hung the phone (usblog2)
     PE_parse_boot_argn("negroni-usblog", &on, sizeof(on));
     PE_parse_boot_argn("negroni-usblog-phy", &doPhy, sizeof(doPhy));
     if (!on || ul::state) return;

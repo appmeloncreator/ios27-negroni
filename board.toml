@@ -186,7 +186,7 @@ kernel-ctrr-to-be-enabled = 0
 [adt.chosen.bytes]
 # Development-only bring-up identity from qusno1/UniXNU-vermeer: launchd's mount phase exits 66 without a
 # boot-manifest-hash. It is not an owner signature.
-boot-manifest-hash = "811d0a8bc9773098800a583abdf20cdfb481c8ffe0ef6474b5a71807b58022fea06a54f7c9a1e82d7b6dc7fd1fc4106f"
+# removed for CONFIG_XNU_OWNER_BOOT_MANIFEST (the kernel publishes it and refuses a preset one): boot-manifest-hash = "811d0a8bc9773098800a583abdf20cdfb481c8ffe0ef6474b5a71807b58022fea06a54f7c9a1e82d7b6dc7fd1fc4106f"
 
 [adt.product.string]
 # The framebuffer path is 8-bit until the panel driver lands; the panel is P3.

@@ -31,3 +31,10 @@ CONFIG_XNU_SOURCE_STORAGE_TABLES="userdata"
 # that query accepts by construction.
 CONFIG_XNU_OWNER_ROOT_AUDIT=y
 CONFIG_XNU_OWNER_ROOT_TRUST=y
+# Owner startup chain (as Allenwdk/UniXNU-uke uke_ipados27_defconfig): mount the authenticated SystemOS before dyld so
+# it skips Ignition; the kernel publishes boot-manifest-hash itself. DATA_MOUNT comes later with a Data seed.
+CONFIG_XNU_OWNER_CACHE_MOUNT=y
+CONFIG_XNU_OWNER_CACHE_STARTUP=y
+CONFIG_XNU_OWNER_CRYPTEX_FILES=n
+CONFIG_XNU_OWNER_UNION_SYSTEMOS=y
+CONFIG_XNU_OWNER_BOOT_MANIFEST=y
