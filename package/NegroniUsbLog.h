@@ -314,7 +314,7 @@ bool bringUp(bool doPhy)
     printf("UsbLog: clocks on, phy COMMON0 0x%08x CTRL2 0x%08x\n", r32(phy, 0x54), r32(phy, 0x64));
 
     IOBufferMemoryDescriptor *mem = IOBufferMemoryDescriptor::inTaskWithPhysicalMask(kernel_task,
-        kIODirectionInOut | kIOMemoryPhysicallyContiguous | kIOMapInhibitCache, kDmaBytes, 0x0000fffffffff000ULL);
+        (IOOptionBits)kIODirectionInOut | (IOOptionBits)kIOMemoryPhysicallyContiguous | (IOOptionBits)kIOMapInhibitCache, kDmaBytes, 0x0000fffffffff000ULL);
     if (!mem || mem->prepare() != kIOReturnSuccess) { failure = "DMA buffer allocation failed"; return false; }
     dma = (uint8_t *)mem->getBytesNoCopy();
     dmaPa = mem->getPhysicalSegment(0, nullptr, kIOMemoryMapperNone);
