@@ -34,12 +34,10 @@ require(original.read(0xfffffe000797f660,17)==b'IOAESAccelerator\0','Original AE
 
 source=ROOT/'drivers/SoftwareAES/NativeAES.cpp';header=source.with_name('OriginalAESABI.h')
 require(source.is_file() and header.is_file(),'SoftwareAES source missing')
-# In 24A446 getAlgorithmName is introduced by IOCryptoAccelerator; declaring it
-# first in IOAESAccelerator would use the wrong arm64e virtual PAC discriminator.
-header27=header.read_text().replace('OSDeclareDefaultStructors(IOCryptoAccelerator)',
- 'OSDeclareDefaultStructors(IOCryptoAccelerator)\npublic:\n  virtual const char *getAlgorithmName();')
-header27=header27.replace('  virtual const char *getAlgorithmName();\n  virtual IOReturn performAES',
-                         '  const char *getAlgorithmName() override;\n  virtual IOReturn performAES')
+# UniXNU's header selects the 24A446 ABI (getAlgorithmName introduced by IOCryptoAccelerator,
+# matching the arm64e PAC discriminator) with NATIVE_AES_DARWIN26, so no text rewriting.
+header27=header.read_text()
+require('NATIVE_AES_DARWIN26' in header27,'UniXNU SoftwareAES header lacks the Darwin 26 ABI switch')
 (OUT/'OriginalAESABI.h').write_text(header27)
 generated=OUT/'NativeAES.cpp'
 generated.write_text(source.read_text()+'''\nextern "C" IOService *native_software_aes_create(void) { return new NativeAES; }\n''')
@@ -55,7 +53,7 @@ while i<len(args):
  elif value=='-Xclang' and args[i+1].startswith('-W'):i+=1
  elif not value.startswith('-W'):command.append(value)
  i+=1
-command+=['-Wall','-Wextra','-Werror','-Wno-unused-parameter','-Wno-unnecessary-virtual-specifier',
+command+=['-DNATIVE_AES_DARWIN26=1','-Wall','-Wextra','-Werror','-Wno-unused-parameter','-Wno-unnecessary-virtual-specifier',
           '-Wno-missing-designated-field-initializers',
           '-Wno-c99-designator','-Wno-reorder-init-list','-Wno-deprecated-enum-enum-conversion',
           '-I',str(ROOT/'.cache/xnu-work/osfmk')]
