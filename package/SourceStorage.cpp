@@ -376,6 +376,7 @@ NllRing *volatile nllRing;
 volatile int nllLastX = -1;
 volatile uint32_t nllPanicking;
 uint32_t nllAutoreset, nllPanicReset = 1;
+bool nllResetArmed;
 
 void nllReset(void)
 {
@@ -443,19 +444,24 @@ void nllStart(void)
     unsigned on = 0;
     uint64_t pa = 0x97c5c0000ULL;
     PE_parse_boot_argn("negroni-lastlog", &on, sizeof(on));
-    if (started || !on) return;
+    if (started) return;
     started = true;
-    PE_parse_boot_argn("negroni-ramoops", &pa, sizeof(pa));
+    // The autoreset timer and the panic reset work without the ring.
     PE_parse_boot_argn("negroni-autoreset", &nllAutoreset, sizeof(nllAutoreset));
     PE_parse_boot_argn("negroni-panic-reset", &nllPanicReset, sizeof(nllPanicReset));
-    NllRing *ring = (NllRing *)ml_io_map_wcomb((vm_offset_t)pa, kNllZone);
-    if (!ring) { printf("NegroniLastLog: cannot map 0x%llx\n", pa); return; }
-    ring->sig = 0x43474244u;   // PERSISTENT_RAM_SIG ^ 0, the console zone's signature
-    ring->start = 0;
-    ring->size = 0;
-    nllRing = ring;
-    printf("NegroniLastLog: console ring at 0x%llx (%u bytes), autoreset %u s, panic reset %u\n", pa, kNllCap,
-           nllAutoreset, nllPanicReset);
+    nllResetArmed = true;
+    if (on) {
+        PE_parse_boot_argn("negroni-ramoops", &pa, sizeof(pa));
+        NllRing *ring = (NllRing *)ml_io_map_wcomb((vm_offset_t)pa, kNllZone);
+        if (ring) {
+            ring->sig = 0x43474244u;   // PERSISTENT_RAM_SIG ^ 0, the console zone's signature
+            ring->start = 0;
+            ring->size = 0;
+            nllRing = ring;
+        }
+    }
+    printf("NegroniLastLog: ring %s, autoreset %u s, panic reset %u\n", nllRing ? "on" : "off", nllAutoreset, nllPanicReset);
+    if (!nllRing && !nllAutoreset) return;
     thread_t thread = nullptr;
     if (kernel_thread_start(nllWriter, nullptr, &thread) == KERN_SUCCESS) thread_deallocate(thread);
 }
@@ -466,7 +472,7 @@ extern "C" void native_negroni_last_log_panic(void)
 {
     if (__atomic_exchange_n(&nllPanicking, 1u, __ATOMIC_SEQ_CST)) return;
     nllCopy(true);
-    if (!nllRing || !nllPanicReset) return;
+    if (!nllResetArmed || !nllPanicReset) return;
     uint64_t wait = 0, begin = mach_absolute_time();
     nanoseconds_to_absolutetime(5ULL * NSEC_PER_SEC, &wait);   // leave the panic on screen for a moment
     while (mach_absolute_time() - begin < wait) {}
