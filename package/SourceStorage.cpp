@@ -471,9 +471,12 @@ extern "C" void native_negroni_last_log_panic(void)
     nllReset();
 }
 
+#include "NegroniUsbLog.h"
+
 extern "C" void native_source_storage_start(void)
 {
     nllStart();
+    usbLogStart();
     unsigned enabled = 0;
     if (!PE_parse_boot_argn("native-source-storage", &enabled, sizeof(enabled)) || enabled != 1 || attempted)
         return;

@@ -22,6 +22,8 @@ if ! fastboot devices | grep -q .; then
 fi
 fastboot devices | grep -q . || { echo "phone did not reach fastboot" >&2; exit 3; }
 start_ms=$(( $(date +%s) * 1000 ))
+# Live log over USB while iPadOS runs (NegroniUsbLog); it ends when the port disappears.
+"$(dirname "$0")/negroni-usblog.sh" "$log.usb.txt" 600 >/dev/null 2>"$log.usb.err" &
 fastboot boot "$image"
 echo "booted $(basename "$image") at $(date); waiting up to $minutes min for Android"
 
